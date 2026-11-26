@@ -4,6 +4,7 @@ import { Readable } from "node:stream";
 import { access } from "node:fs/promises";
 import { v2 as cloudinary } from "cloudinary";
 import jobsHandler from "../../pages/api/admin/jobs/index.js";
+import reorderHandler from "../../pages/api/admin/jobs/reorder.js";
 import editJobHandler from "../../pages/api/admin/jobs/[id].js";
 import openJobsHandler from "../../pages/api/recruitment/jobs.js";
 import jobDetailsHandler from "../../pages/api/recruitment/jobs/[id].js";
@@ -24,6 +25,7 @@ test("mocked providers: publish, apply, upload privately, review, download, clos
   let failDestroy = false;
   let failInsert = false;
   let rateAllowed = true;
+  let orderSetupMissing = false;
   const settings = { NEXT_PUBLIC_SUPABASE_URL: "https://recruitment-test.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "test-server-key", CLOUDINARY_CLOUD_NAME: "test-cloud", CLOUDINARY_API_KEY: "test-key", CLOUDINARY_API_SECRET: "test-secret" };
   const previous = Object.fromEntries(Object.keys(settings).map(key => [key, process.env[key]]));
   Object.assign(process.env, settings);
@@ -48,6 +50,16 @@ test("mocked providers: publish, apply, upload privately, review, download, clos
       return response(removed.length);
     }
     const table = url.pathname.split("/").pop();
+    if (table === "recruitment_admin_jobs") {
+      if (orderSetupMissing) return response({ code: "PGRST205" }, 404);
+      assert.equal(url.searchParams.get("order"), "admin_sort_time.desc,admin_sort_id.desc");
+    }
+    if (table === "recruitment_move_admin_job") {
+      const args = JSON.parse(options.body);
+      assert.equal(args.target_id, jobId);
+      assert.equal(args.expected_neighbor, null);
+      return args.direction === "up" ? response({ code: "P0002" }, 400) : response(null);
+    }
     if (table === "recruitment_admins") return response(url.searchParams.get("user_id") === `eq.${adminId}` ? [{ user_id: adminId }] : []);
     let list = table === "recruitment_cv_deletions" ? deletionQueue : table === "recruitment_applications" ? applications : jobs;
     for (const key of ["id", "email", "job_id", "cv_public_id", "public_id"]) {
@@ -106,6 +118,17 @@ test("mocked providers: publish, apply, upload privately, review, download, clos
   assert.equal((await call(jobsHandler, { method: "POST", body: job })).code, 401);
   assert.equal((await call(jobsHandler, { headers: { authorization: "Bearer viewer" } })).code, 403);
   const adminHeaders = { authorization: "Bearer admin" };
+  const move = { method: "POST", body: { id: jobId, direction: "down" } };
+  assert.equal((await call(reorderHandler, move)).code, 401);
+  assert.equal((await call(reorderHandler, { ...move, headers: { authorization: "Bearer viewer" } })).code, 403);
+  assert.equal((await call(reorderHandler, { ...move, headers: adminHeaders })).code, 200);
+  for (const body of [{ id: jobId, direction: "other" }, { id: "bad", direction: "up" }]) {
+    assert.equal((await call(reorderHandler, { ...move, headers: adminHeaders, body })).code, 400);
+  }
+  assert.equal((await call(reorderHandler, { ...move, headers: adminHeaders, body: { id: jobId, direction: "up" } })).code, 409);
+  orderSetupMissing = true;
+  assert.equal((await call(jobsHandler, { headers: adminHeaders })).body.orderSetupRequired, true);
+  orderSetupMissing = false;
   assert.equal((await call(jobsHandler, { method: "POST", headers: adminHeaders, body: job })).code, 201);
   assert.equal((await call(openJobsHandler)).body.jobs.length, 0);
   assert.equal((await call(jobDetailsHandler, { query: { id: jobId } })).code, 404, "Draft details are private");

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import Head from "next/head";
 import Link from "next/link";
@@ -48,6 +48,11 @@ export default function AdminPage() {
   const [confirmation, setConfirmation] = useState("");
   const [cleanupPending, setCleanupPending] = useState(0);
   const [deletionSetupRequired, setDeletionSetupRequired] = useState(false);
+  const [orderSetupRequired, setOrderSetupRequired] = useState(false);
+  const [moveError, setMoveError] = useState("");
+  const [moving, setMoving] = useState(false);
+  const pendingMove = useRef(null);
+  const currentJobsList = useRef(null);
   const permanent = deleting?.status === "archived";
 
   useEffect(() => {
@@ -82,29 +87,70 @@ export default function AdminPage() {
     if (view === "trash") query.set("trash", "true");
     if (view === "jobs" && search.trim()) query.set("search", search.trim());
     if (view === "applications" && jobFilter) query.set("job_id", jobFilter.id);
-    const timer = setTimeout(() => {
-      apiRequest("/api/admin/" + endpoint + "?" + query, { signal: controller.signal }, true)
-        .then(data => {
-          if (controller.signal.aborted) return;
-          if (view === "overview") setOverview(data);
-          else {
-            const lastPage = Math.max(1, Math.ceil(data.total / 20));
-            if (page > lastPage) { setPage(lastPage); return; }
-            setItems(data[endpoint]); setTotal(data.total);
-            if (view === "trash") { setCleanupPending(data.cleanupPending); setDeletionSetupRequired(data.deletionSetupRequired); }
-          }
-        })
-        .catch(err => { if (!controller.signal.aborted) setError(err.message); })
-        .finally(() => { if (!controller.signal.aborted) setLoading(false); });
-    }, search ? 250 : 0);
-    return () => { clearTimeout(timer); controller.abort(); };
+    async function loadList(quiet = false) {
+      try {
+        // A new page or filter must read the order after an in-flight write.
+        if (view === "jobs" && pendingMove.current) await pendingMove.current.catch(() => {});
+        if (controller.signal.aborted) return;
+        const data = await apiRequest("/api/admin/" + endpoint + "?" + query, { signal: controller.signal }, true);
+        if (controller.signal.aborted) return;
+        if (view === "overview") setOverview(data);
+        else {
+          const lastPage = Math.max(1, Math.ceil(data.total / 20));
+          if (page > lastPage) { setPage(lastPage); return; }
+          setItems(data[endpoint]); setTotal(data.total);
+          if (view === "jobs") setOrderSetupRequired(data.orderSetupRequired);
+          if (view === "trash") { setCleanupPending(data.cleanupPending); setDeletionSetupRequired(data.deletionSetupRequired); }
+        }
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        if (quiet) setMoveError("Could not verify the latest order. Use Refresh to try again.");
+        else setError(err.message);
+      } finally {
+        if (!quiet && !controller.signal.aborted) setLoading(false);
+      }
+    }
+    currentJobsList.current = view === "jobs" ? loadList : null;
+    const timer = setTimeout(loadList, search ? 250 : 0);
+    return () => { currentJobsList.current = null; clearTimeout(timer); controller.abort(); };
   }, [user, view, page, status, search, jobFilter, revision]);
 
   function navigate(next) {
+    setMoveError("");
     setView(next); setPage(1); setStatus(""); setSearch("");
     setJobFilter(null); setItems([]); setError(""); setNotice("");
   }
   function refreshed() { setRevision(value => value + 1); }
+  async function moveJob(job, direction, neighborId) {
+    const list = currentJobsList.current;
+    if (!list || pendingMove.current || busy || status || search.trim()) return;
+    const from = items.findIndex(item => item.id === job.id);
+    if (from < 0) return;
+    const to = from + (direction === "up" ? -1 : 1);
+    if (neighborId) {
+      const next = items.slice();
+      [next[from], next[to]] = [next[to], next[from]];
+      setItems(next);
+    }
+    setMoving(true); setMoveError("");
+    const save = apiRequest("/api/admin/jobs/reorder", {
+      method: "POST", body: JSON.stringify({ id: job.id, direction, neighborId }),
+    }, true);
+    pendingMove.current = save;
+    try {
+      await save;
+      // The incoming row at a page boundary was not part of the local snapshot.
+      if (!neighborId && currentJobsList.current === list) await list(true);
+    } catch (err) {
+      if (currentJobsList.current === list) {
+        if (neighborId) setItems(items);
+        setMoveError(err.message);
+        await list(true);
+      }
+    } finally {
+      pendingMove.current = null; setMoving(false);
+    }
+  }
   async function logout() {
     try {
       const { error } = await authClient().auth.signOut();
@@ -166,8 +212,11 @@ export default function AdminPage() {
           <button className={s.iconButton} aria-label="Refresh" title="Refresh" disabled={loading} onClick={refreshed}><FaSyncAlt /></button>
         </div>}
         {error && <p className={s.error} role="alert">{error} <button className={s.secondary} onClick={refreshed}>Try again</button></p>}
+        {view === "jobs" && orderSetupRequired && <p className={s.notice}>To enable job ordering, run <code>supabase/recruitment-admin-job-order.sql</code> in Supabase SQL Editor.</p>}
+        {view === "jobs" && moveError && <p className={s.error} role="alert">{moveError}</p>}
         {loading ? <p className={s.empty} role="status">Loading...</p> : !error && (view === "overview" ? overview && <DashboardOverview data={overview} onNavigate={navigate} onEdit={setEditing} onReview={setReviewing} /> :
-          <RecordsTable items={items} view={view} onEdit={setEditing} onDelete={job => { setDeleting(job); setDeleteError(""); setConfirmation(""); }} onRestore={restoreJob} onReview={setReviewing} onApplications={showApplications} busy={busy} />)}
+          <RecordsTable items={items} view={view} onEdit={setEditing} onDelete={job => { setDeleting(job); setDeleteError(""); setConfirmation(""); }} onRestore={restoreJob} onReview={setReviewing} onApplications={showApplications} busy={busy}
+            onMove={view === "jobs" && !orderSetupRequired ? moveJob : null} moving={moving} offset={(page - 1) * 20} total={total} filtered={Boolean(status || search.trim())} />)}
         {view !== "overview" && total > 20 && !loading && !error && <div className={s.pagination}>
           <button className={s.iconButton} aria-label="Previous page" title="Previous page" disabled={page === 1} onClick={() => setPage(page - 1)}><FaArrowLeft /></button><span>{page} / {Math.ceil(total / 20)}</span>
           <button className={s.iconButton} aria-label="Next page" title="Next page" disabled={page * 20 >= total} onClick={() => setPage(page + 1)}><FaArrowRight /></button>

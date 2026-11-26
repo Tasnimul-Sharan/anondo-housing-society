@@ -3,6 +3,12 @@
 The code is ready for your own Supabase and Cloudinary projects. Live login,
 publishing and uploads require the credentials and SQL setup below.
 
+For ordering in Admin > Jobs, run `supabase/recruitment-admin-job-order.sql` in
+Supabase SQL Editor after the job-details migration. With search cleared and
+All statuses selected, use the up/down arrows to move a job one place. The order
+is shared by administrators and persists across pages and sessions. Public careers,
+Recent positions, and Trash continue to use their existing order.
+
 ## 1. Add environment variables
 
 Use `.env.example` as the reference. Add these six settings to the existing

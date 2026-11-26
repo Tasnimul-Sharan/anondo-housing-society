@@ -13,18 +13,22 @@ export default apiHandler(["GET", "POST"], async (req, res) => {
     return res.status(201).json({ job: data });
   }
   const { page, from, to } = pagination(req.query);
-  let query = db.from("recruitment_jobs").select("*", { count: "exact" });
-  if (req.query.trash === "true") query = query.eq("status", "archived");
-  else {
-    query = query.neq("status", "archived");
-    if (req.query.status) {
-      if (!JOB_STATUSES.includes(req.query.status) || req.query.status === "archived") throw new RequestError("Invalid job status.");
-      query = query.eq("status", req.query.status);
-    }
-  }
+  const trash = req.query.trash === "true";
+  if (!trash && req.query.status && (!JOB_STATUSES.includes(req.query.status) || req.query.status === "archived")) throw new RequestError("Invalid job status.");
   const search = typeof req.query.search === "string" ? req.query.search.trim().slice(0, 160) : "";
-  if (search) query = query.ilike("title", `%${search.replace(/[%_\\]/g, "\\$&")}%`);
-  const { data, error, count } = await query.order("created_at", { ascending: false }).range(from, to);
+  function list(ordered) {
+    let query = db.from(ordered ? "recruitment_admin_jobs" : "recruitment_jobs").select("*", { count: "exact" });
+    query = trash ? query.eq("status", "archived") : query.neq("status", "archived");
+    if (!trash && req.query.status) query = query.eq("status", req.query.status);
+    if (search) query = query.ilike("title", `%${search.replace(/[%_\\]/g, "\\$&")}%`);
+    if (ordered) query = query.order("admin_sort_time", { ascending: false }).order("admin_sort_id", { ascending: false });
+    else query = query.order("created_at", { ascending: false });
+    return query.range(from, to);
+  }
+  let result = await list(!trash);
+  const orderSetupRequired = !trash && ["42P01", "PGRST205"].includes(result.error?.code);
+  if (orderSetupRequired) result = await list(false);
+  const { data, error, count } = result;
   if (error) throw error;
   let cleanupPending = 0;
   let deletionSetupRequired = false;
@@ -35,5 +39,5 @@ export default apiHandler(["GET", "POST"], async (req, res) => {
       else throw cleanup.error;
     } else cleanupPending = cleanup.count;
   }
-  res.status(200).json({ jobs: data, total: count, page, cleanupPending, deletionSetupRequired });
+  res.status(200).json({ jobs: data, total: count, page, cleanupPending, deletionSetupRequired, orderSetupRequired });
 });
