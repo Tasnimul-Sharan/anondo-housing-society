@@ -1,43 +1,181 @@
-import { apiHandler, database, requireAdmin, pagination } from "../../../../lib/recruitment/server.mjs";
-import { validateJob, isJobOpen, RequestError, JOB_STATUSES } from "../../../../lib/recruitment/validation.mjs";
+import {
+  apiHandler,
+  database,
+  pagination,
+  requireAdmin,
+} from "../../../../lib/recruitment/server.mjs";
+import {
+  isJobOpen,
+  JOB_STATUSES,
+  RequestError,
+  validateJob,
+} from "../../../../lib/recruitment/validation.mjs";
 
 export default apiHandler(["GET", "POST"], async (req, res) => {
   const db = database();
   const user = await requireAdmin(req, db);
+
   if (req.method === "POST") {
-    const job = validateJob({ ...req.body, status: req.body?.status || "published" });
-    if (job.status === "published" && !isJobOpen(job)) throw new RequestError("Choose a current or future deadline before publishing.");
-    const { data, error } = await db.from("recruitment_jobs").insert({ ...job, created_by: user.id }).select().single();
-    if (error?.code === "PGRST204") throw new RequestError("Run supabase/recruitment-job-details.sql in Supabase SQL Editor before saving detailed jobs.", 503);
-    if (error) throw error;
-    return res.status(201).json({ job: data });
+    const job = validateJob({
+      ...req.body,
+      status: req.body?.status || "published",
+    });
+    if (job.status === "published" && !isJobOpen(job)) {
+      throw new RequestError(
+        "Choose a current or future deadline before publishing."
+      );
+    }
+    const createdBy = /^[0-9a-f-]{36}$/i.test(user.id || "") ? user.id : null;
+    const { rows } = await db.query(
+      `INSERT INTO public.recruitment_jobs (
+         title, department, location, type, experience, salary, deadline,
+         description, responsibilities, requirements, vacancy, age_min, age_max,
+         education, preferred_institutions, experience_industries,
+         freshers_allowed, skills, benefits, workplace, published_date,
+         status, created_by
+       ) VALUES (
+         $1,$2,$3,$4,$5,$6,$7,
+         $8,$9::jsonb,$10::jsonb,$11,$12,$13,
+         $14::jsonb,$15::jsonb,$16::jsonb,
+         $17,$18::jsonb,$19::jsonb,$20,$21,
+         $22,$23
+       )
+       RETURNING *`,
+      [
+        job.title,
+        job.department,
+        job.location,
+        job.type,
+        job.experience,
+        job.salary,
+        job.deadline,
+        job.description,
+        JSON.stringify(job.responsibilities),
+        JSON.stringify(job.requirements),
+        job.vacancy ?? null,
+        job.age_min ?? null,
+        job.age_max ?? null,
+        JSON.stringify(job.education ?? []),
+        JSON.stringify(job.preferred_institutions ?? []),
+        JSON.stringify(job.experience_industries ?? []),
+        job.freshers_allowed ?? false,
+        JSON.stringify(job.skills ?? []),
+        JSON.stringify(job.benefits ?? []),
+        job.workplace ?? "",
+        job.published_date ?? null,
+        job.status,
+        createdBy,
+      ]
+    );
+    return res.status(201).json({ job: rows[0] });
   }
-  const { page, from, to } = pagination(req.query);
+
+  const { page, limit, offset } = pagination(req.query);
   const trash = req.query.trash === "true";
-  if (!trash && req.query.status && (!JOB_STATUSES.includes(req.query.status) || req.query.status === "archived")) throw new RequestError("Invalid job status.");
-  const search = typeof req.query.search === "string" ? req.query.search.trim().slice(0, 160) : "";
-  function list(ordered) {
-    let query = db.from(ordered ? "recruitment_admin_jobs" : "recruitment_jobs").select("*", { count: "exact" });
-    query = trash ? query.eq("status", "archived") : query.neq("status", "archived");
-    if (!trash && req.query.status) query = query.eq("status", req.query.status);
-    if (search) query = query.ilike("title", `%${search.replace(/[%_\\]/g, "\\$&")}%`);
-    if (ordered) query = query.order("admin_sort_time", { ascending: false }).order("admin_sort_id", { ascending: false });
-    else query = query.order("created_at", { ascending: false });
-    return query.range(from, to);
+  if (
+    !trash &&
+    req.query.status &&
+    (!JOB_STATUSES.includes(req.query.status) || req.query.status === "archived")
+  ) {
+    throw new RequestError("Invalid job status.");
   }
-  let result = await list(!trash);
-  const orderSetupRequired = !trash && ["42P01", "PGRST205"].includes(result.error?.code);
-  if (orderSetupRequired) result = await list(false);
-  const { data, error, count } = result;
-  if (error) throw error;
+
+  const search =
+    typeof req.query.search === "string"
+      ? req.query.search.trim().slice(0, 160)
+      : "";
+
+  const conditions = [];
+  const values = [];
+
+  if (trash) {
+    conditions.push("j.status = 'archived'");
+  } else if (req.query.status) {
+    values.push(req.query.status);
+    conditions.push(`j.status = $${values.length}`);
+  }
+
+  if (search) {
+    const escaped = `%${search.replace(/[%_\\]/g, "\\$&")}%`;
+    values.push(escaped);
+    conditions.push(`j.title ILIKE $${values.length} ESCAPE '\\'`);
+  }
+
+  const whereClause = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
+
+  async function queryJobs(ordered) {
+    const source = ordered
+      ? "public.recruitment_admin_jobs j"
+      : "public.recruitment_jobs j";
+    const extraWhere =
+      !ordered && !trash
+        ? whereClause
+          ? `${whereClause} AND j.status <> 'archived'`
+          : "WHERE j.status <> 'archived'"
+        : whereClause;
+    const orderBy = ordered
+      ? "ORDER BY j.admin_sort_time DESC, j.admin_sort_id DESC"
+      : "ORDER BY j.created_at DESC";
+
+    const countRes = await db.query(
+      `SELECT COUNT(*)::int AS total FROM ${source} ${extraWhere}`,
+      values
+    );
+    const listVals = [...values, limit, offset];
+    const rowsRes = await db.query(
+      `SELECT
+         j.*,
+         COALESCE(a.app_count, 0)::int AS application_count,
+         COALESCE(a.new_count, 0)::int AS new_application_count
+       FROM ${source}
+       LEFT JOIN LATERAL (
+         SELECT
+           COUNT(*) AS app_count,
+           COUNT(*) FILTER (WHERE status = 'new') AS new_count
+         FROM public.recruitment_applications
+         WHERE job_id = j.id
+       ) a ON true
+       ${extraWhere}
+       ${orderBy}
+       LIMIT $${listVals.length - 1} OFFSET $${listVals.length}`,
+      listVals
+    );
+    return { rows: rowsRes.rows, total: countRes.rows[0]?.total ?? 0 };
+  }
+
+  let orderSetupRequired = false;
+  let result;
+  try {
+    result = await queryJobs(!trash);
+  } catch (err) {
+    if (!trash && err?.code === "42P01") {
+      orderSetupRequired = true;
+      result = await queryJobs(false);
+    } else {
+      throw err;
+    }
+  }
+
   let cleanupPending = 0;
   let deletionSetupRequired = false;
-  if (req.query.trash === "true") {
-    const cleanup = await db.from("recruitment_cv_deletions").select("public_id", { count: "exact" }).limit(1);
-    if (cleanup.error) {
-      if (["PGRST205", "42P01"].includes(cleanup.error.code)) deletionSetupRequired = true;
-      else throw cleanup.error;
-    } else cleanupPending = cleanup.count;
+  if (trash) {
+    try {
+      const cleanupRes = await db.query(
+        "SELECT COUNT(*)::int AS count FROM public.recruitment_cv_deletions"
+      );
+      cleanupPending = cleanupRes.rows[0]?.count ?? 0;
+    } catch (err) {
+      if (err?.code === "42P01") deletionSetupRequired = true;
+      else throw err;
+    }
   }
-  res.status(200).json({ jobs: data, total: count, page, cleanupPending, deletionSetupRequired, orderSetupRequired });
+
+  res.status(200).json({
+    jobs: result.rows,
+    total: result.total,
+    page,
+    cleanupPending,
+    deletionSetupRequired,
+    orderSetupRequired,
+  });
 });
