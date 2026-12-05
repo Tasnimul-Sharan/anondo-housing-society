@@ -16,7 +16,7 @@ export default function SectionBadge({
       </span>
 
       <span
-        className={`text-xs font-bold tracking-[0.12em] text-primary/90 sm:text-sm ${textClassName}`}
+        className={`text-xs font-bold text-[#a84a08] sm:text-sm ${textClassName}`}
       >
         {label}
       </span>

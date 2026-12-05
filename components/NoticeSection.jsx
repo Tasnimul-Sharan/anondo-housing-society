@@ -51,7 +51,9 @@ export default function NoticeSection() {
                   <td className="border px-3 py-3 text-center">
                     <Link
                       href={`/notice/${item.slug}`}
-                      className="font-semibold text-secondary transition-all duration-500 hover:text-primary"
+                      prefetch={false}
+                      aria-label={`বিস্তারিত: ${item.title} (${index + 1})`}
+                      className="inline-flex min-h-10 items-center whitespace-nowrap font-semibold text-secondary transition-colors hover:text-[#a84a08]"
                     >
                       বিস্তারিত →
                     </Link>

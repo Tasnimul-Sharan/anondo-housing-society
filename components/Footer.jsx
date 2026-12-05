@@ -24,7 +24,7 @@ const quickLinks = [
 
 export default function Footer() {
   return (
-    <footer className="bg-secondary text-white pt-20 pb-6">
+    <footer lang="en" className="bg-secondary text-white pt-20 pb-6">
       <div className="custom-container mx-auto px-6 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-12">
         <div>
           <Image
@@ -32,7 +32,7 @@ export default function Footer() {
             alt="Logo"
             width={200}
             height={180}
-            className="mb-6"
+            className="mb-6 h-[180px] w-[200px] object-contain"
           />
           <p className="text-sm leading-relaxed mb-6">
             Anondo Housing Society is a project of Anondo Family Welfare
@@ -40,10 +40,10 @@ export default function Footer() {
           </p>
         </div>
         <div>
-          <h4 className="text-xl font-semibold mb-4 relative inline-block">
+          <h2 className="text-xl font-semibold mb-4 relative inline-block">
             Office Address
             <span className="block w-12 h-[3px] bg-primary mt-1"></span>
-          </h4>
+          </h2>
 
           <ul className="space-y-2 text-sm mb-6">
             <li>Printers Building</li>
@@ -52,10 +52,10 @@ export default function Footer() {
             <li>Bangladesh</li>
           </ul>
 
-          <h4 className="text-xl font-semibold mb-4 relative inline-block">
+          <h2 className="text-xl font-semibold mb-4 relative inline-block">
             Project Address
             <span className="block w-12 h-[3px] bg-primary mt-1"></span>
-          </h4>
+          </h2>
 
           <ul className="space-y-2 text-sm">
             <li>Anondo Housing Society</li>
@@ -65,17 +65,18 @@ export default function Footer() {
           </ul>
         </div>
         <div>
-          <h4 className="text-xl font-semibold mb-4 relative inline-block">
+          <h2 className="text-xl font-semibold mb-4 relative inline-block">
             Quick-link
             <span className="block w-12 h-[3px] bg-primary mt-1"></span>
-          </h4>
+          </h2>
 
           <ul className="space-y-2 text-sm">
             {quickLinks.map((item) => (
               <li key={item.href} className="relative group w-fit">
                 <Link
                   href={item.href}
-                  className="transition-colors duration-300 hover:text-primary"
+                  prefetch={false}
+                  className="inline-flex min-h-8 items-center transition-colors hover:underline"
                 >
                   {item.label}
                 </Link>
@@ -86,10 +87,10 @@ export default function Footer() {
         </div>
 
         <div>
-          <h4 className="text-xl font-semibold mb-4 relative inline-block">
+          <h2 className="text-xl font-semibold mb-4 relative inline-block">
             Get in Touch
             <span className="block w-12 h-[3px] bg-primary mt-1"></span>
-          </h4>
+          </h2>
 
           <div className="space-y-4 text-sm">
             <p className="flex items-start gap-3">
@@ -100,51 +101,40 @@ export default function Footer() {
 
             <p className="flex items-center gap-3">
               <FiPhoneCall size={20} className="text-primary" />
-              +880 1331-115500
+              <a href="tel:+8801331115500" className="hover:underline">+880 1331-115500</a>
             </p>
 
             <p className="flex items-center gap-3">
               <HiOutlineMail size={20} className="text-primary shrink-0" />
-              <span className="min-w-0 break-words">info.anondohousing@gmail.com</span>
+              <a href="mailto:info.anondohousing@gmail.com" className="min-w-0 break-words hover:underline">info.anondohousing@gmail.com</a>
             </p>
           </div>
 
-          <p className="text-sm leading-relaxed my-4">
-            Enter your email and receive the latest news from us.
-          </p>
-
-          {/* Email Input */}
-          <div className="flex items-center border border-white/40 rounded-md overflow-hidden mb-6">
-            <input
-              type="email"
-              placeholder="email@example.com"
-              className="px-4 py-2 w-full min-w-0 bg-transparent outline-none placeholder-white/80 text-sm"
-            />
-            <button className="px-4 transition-colors">
-              <HiOutlineMail />
-            </button>
-          </div>
-
           {/* Social Icons */}
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="mt-6 flex flex-wrap items-center gap-4">
             <SocialIcon
               icon={<FaFacebookF />}
+              label="Facebook"
               href="https://www.facebook.com/AnondoHousing"
             />
             <SocialIcon
               icon={<FaXTwitter />}
+              label="X"
               href="https://twitter.com/AnondoPolice"
             />
             <SocialIcon
               icon={<FaLinkedinIn />}
+              label="LinkedIn"
               href="https://www.linkedin.com/company/anondo-housing-society"
             />
             <SocialIcon
               icon={<FaYoutube />}
+              label="YouTube"
               href="https://www.youtube.com/@AnondoHousingSocietyOfficial"
             />
             <SocialIcon
               icon={<FaInstagram />}
+              label="Instagram"
               href="https://www.instagram.com/aphs_bd/"
             />
           </div>
@@ -154,7 +144,7 @@ export default function Footer() {
       {/* COPYRIGHT */}
       <div className="border-t border-white/20 mt-10 pt-4 text-center text-sm">
         Copyright © {new Date().getFullYear()}{" "}
-        <span className="font-semibold text-primary">
+        <span className="font-semibold text-white">
           Anondo Housing Society
         </span>
         . All rights reserved.
@@ -164,13 +154,14 @@ export default function Footer() {
 }
 
 /* Small Reusable Icon Component */
-function SocialIcon({ icon, href }) {
+function SocialIcon({ icon, href, label }) {
   return (
     <Link
       href={href}
+      aria-label={label}
       target="_blank"
       rel="noopener noreferrer"
-      className="w-10 h-10 rounded-full border border-white flex items-center justify-center hover:bg-primary hover:border-transparent transition-all duration-500"
+      className="w-11 h-11 rounded-full border border-white flex items-center justify-center hover:bg-blue-900 transition-colors"
     >
       {icon}
     </Link>

@@ -4,10 +4,11 @@ import { useEffect } from "react";
 
 export const useLenis = (enabled = true) => {
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let lenis = null;
     let rafId;
     let cancelled = false;
+    let started = false;
 
     const startLenis = async () => {
       const Lenis = (await import("lenis")).default;
@@ -33,6 +34,8 @@ export const useLenis = (enabled = true) => {
     };
 
     const startOnIntent = () => {
+      if (started) return;
+      started = true;
       startLenis();
     };
 

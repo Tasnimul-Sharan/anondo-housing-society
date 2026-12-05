@@ -1,19 +1,12 @@
 "use client";
 import { useState } from "react";
 import Image from "next/image";
-import Lightbox from "yet-another-react-lightbox";
-import Thumbnails from "yet-another-react-lightbox/plugins/thumbnails";
-import Captions from "yet-another-react-lightbox/plugins/captions";
-import Zoom from "yet-another-react-lightbox/plugins/zoom";
-import Fullscreen from "yet-another-react-lightbox/plugins/fullscreen";
-import Slideshow from "yet-another-react-lightbox/plugins/slideshow";
-import "yet-another-react-lightbox/styles.css";
-import "yet-another-react-lightbox/plugins/thumbnails.css";
-import "yet-another-react-lightbox/plugins/captions.css";
+import dynamic from "next/dynamic";
 import { FiEye } from "react-icons/fi";
 import SectionBadge from "./SectionBadge";
-import { FaCalendarCheck } from "react-icons/fa6";
 import { FaCalendar } from "react-icons/fa";
+
+const Lightbox = dynamic(() => import("./AGMLightbox"), { ssr: false });
 
 export default function AGMGallery() {
   const gallery = [
@@ -88,30 +81,34 @@ export default function AGMGallery() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {gallery.map((item, idx) => (
-            <div
+            <button
+              type="button"
               key={idx}
+              lang="en"
+              aria-label={`View Image ${idx + 1} from AGM 2026`}
               onClick={() => handleOpen(idx)}
               className="relative overflow-hidden rounded-xl shadow-sm group cursor-pointer"
             >
               <Image
                 src={item.img}
-                alt={`AGM Image ${idx + 1}`}
+                alt=""
                 width={500}
                 height={400}
-                className="w-full h-[220px] md:h-[240px] object-cover transition duration-500 group-hover:scale-110"
+                sizes="(min-width: 1280px) 302px, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, (min-width: 640px) 50vw, 100vw"
+                className="w-full h-[220px] md:h-[240px] object-cover transition duration-500 group-hover:scale-105"
               />
 
               {/* Overlay Button */}
-              <div className="absolute inset-0 flex items-end justify-center p-4">
-                <button
-                  className="opacity-0 translate-y-6 group-hover:opacity-100 group-hover:translate-y-0
-                  transition duration-500 bg-primary text-white px-5 py-2 rounded-md flex items-center gap-2"
+              <span className="absolute inset-x-0 bottom-0 flex justify-center p-4" aria-hidden="true">
+                <span
+                  className="opacity-90 md:opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100
+                  transition-opacity bg-primary text-slate-950 px-5 py-2 rounded-md flex items-center gap-2"
                 >
                   <FiEye />
                   View Image
-                </button>
-              </div>
-            </div>
+                </span>
+              </span>
+            </button>
           ))}
         </div>
 
@@ -121,13 +118,11 @@ export default function AGMGallery() {
             open={isOpen}
             close={() => setIsOpen(false)}
             index={currentIndex}
-            slides={gallery.map((g) => ({
+            slides={gallery.map((g, index) => ({
               src: g.img,
+              alt: `AGM 2026 image ${index + 1}`,
               title: `Date: ${g.date}`,
             }))}
-            plugins={[Thumbnails, Captions, Zoom, Fullscreen, Slideshow]}
-            captions={{ titleTextAlign: "center" }}
-            thumbnails={{ position: "bottom", width: 100, height: 70 }}
           />
         )}
       </div>

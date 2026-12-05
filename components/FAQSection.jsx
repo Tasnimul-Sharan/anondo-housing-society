@@ -1,9 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { IoAdd, IoRemove } from "react-icons/io5";
 
 export default function FAQSection() {
   const [openIndex, setOpenIndex] = useState(null);
+  const panelId = useId();
 
   const faqs = [
     {
@@ -62,32 +63,36 @@ export default function FAQSection() {
         : "border border-dashed border-primary/50"
     }`}
             >
-              <div
-                className={`flex justify-between items-center px-6 py-4 cursor-pointer transition-all ${
+              <h3 className="text-lg font-medium">
+              <button type="button"
+                aria-expanded={isOpen}
+                aria-controls={`${panelId}-${index}`}
+                className={`flex w-full items-center justify-between gap-3 px-6 py-4 text-left transition-colors ${
                   openIndex === index
-                    ? "bg-[#0E9ED0] text-white"
+                    ? "bg-secondary text-white"
                     : "bg-[#F8F8F8] text-gray-900"
                 }`}
                 onClick={() => setOpenIndex(openIndex === index ? null : index)}
               >
-                <h3 className="text-lg font-medium">{faq.q}</h3>
+                {faq.q}
 
                 {openIndex === index ? (
                   <IoRemove
-                    size={24}
+                    size={24} aria-hidden="true"
                     className={
-                      openIndex === index ? "text-white" : "text-gray-700"
+                      openIndex === index ? "shrink-0 text-white" : "shrink-0 text-gray-700"
                     }
                   />
                 ) : (
-                  <IoAdd size={24} className="text-gray-700" />
+                  <IoAdd size={24} className="shrink-0 text-gray-700" aria-hidden="true" />
                 )}
-              </div>
+              </button>
+              </h3>
 
               <div
-                className={`px-6 overflow-hidden transition-all duration-300 ${
-                  openIndex === index ? "max-h-40 py-3" : "max-h-0 py-0"
-                }`}
+                id={`${panelId}-${index}`}
+                hidden={!isOpen}
+                className="px-6 py-3"
               >
                 <p className="text-gray-600 text-[15px] leading-relaxed">
                   {faq.a}

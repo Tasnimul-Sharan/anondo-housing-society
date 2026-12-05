@@ -1,16 +1,9 @@
-"use client";
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import gsap from "gsap";
-import { FiClock, FiPhoneCall, FiMail } from "react-icons/fi";
+import { FiClock, FiPhoneCall, FiMail, FiChevronDown } from "react-icons/fi";
 import { HiOutlineMenu, HiOutlineX } from "react-icons/hi";
-import {
-  FaFacebookF,
-  FaLinkedinIn,
-  FaInstagram,
-  FaYoutube,
-} from "react-icons/fa";
+import { FaFacebookF, FaLinkedinIn, FaInstagram, FaYoutube } from "react-icons/fa";
 
 const menuItems = [
   { name: "Home", path: "/" },
@@ -32,328 +25,183 @@ const menuItems = [
   { name: "Testimonials", path: "/testimonials" },
 ];
 
+const socials = [
+  ["Facebook", "https://facebook.com/AnondoHousing", FaFacebookF],
+  ["LinkedIn", "https://linkedin.com/company/anondo-housing-society", FaLinkedinIn],
+  ["Instagram", "https://instagram.com/aphs_bd/", FaInstagram],
+  ["YouTube", "https://youtube.com/@AnondoHousingSocietyOfficial", FaYoutube],
+];
+
+const menuUnderline = "pointer-events-none absolute inset-x-0 bottom-1 h-0.5 origin-left scale-x-0 bg-primary motion-safe:transition-transform motion-safe:duration-500 group-hover:scale-x-100 group-focus-within:scale-x-100";
+
+function SocialLinks() {
+  return (
+    <div className="flex items-center gap-1 lg:gap-2">
+      {socials.map(([label, href, Icon]) => (
+        <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}
+          className="grid h-9 w-9 place-items-center rounded text-lg transition-colors hover:bg-black/15">
+          <Icon aria-hidden="true" />
+        </a>
+      ))}
+    </div>
+  );
+}
+
 export default function Navbar() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
-  const menuRef = useRef(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [language, setLanguage] = useState("");
+  const [translationFailed, setTranslationFailed] = useState(false);
+  const [languageRequested, setLanguageRequested] = useState(false);
 
-  // Scroll detector
   useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 60);
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  // Mobile menu GSAP
-  useEffect(() => {
-    const menu = menuRef.current;
-    const items = menu?.querySelectorAll("li");
-
-    if (isMenuOpen) {
-      gsap.to(menu, {
-        width: "100vw",
-        height: "100vh",
-        opacity: 1,
-        duration: 0.7,
-        ease: "power4.out",
-      });
-
-      gsap.fromTo(
-        items,
-        { x: "-30px", opacity: 0 },
-        { x: "0px", opacity: 1, duration: 0.5, stagger: 0.1 },
-      );
-    } else {
-      gsap.to(menu, {
-        width: 0,
-        height: 0,
-        opacity: 0,
-        duration: 0.5,
-        ease: "power4.inOut",
-      });
+    if (!languageRequested) return;
+    const element = document.getElementById("google_translate_element");
+    function translate() {
+      const combo = element.querySelector(".goog-te-combo");
+      if (!combo) return false;
+      const next = language || "en";
+      if (combo.value !== next) {
+        combo.value = next;
+        combo.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      return true;
     }
-  }, [isMenuOpen]);
 
-  // Add at top of Navbar.js
-  useEffect(() => {
-    const addScript = document.createElement("script");
-    addScript.src =
-      "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
-    document.body.appendChild(addScript);
+    if (translate()) return;
+    const observer = new MutationObserver(() => {
+      if (translate()) {
+        setTranslationFailed(false);
+        observer.disconnect();
+        clearTimeout(timeout);
+      }
+    });
+    const timeout = setTimeout(() => {
+      observer.disconnect();
+      setTranslationFailed(true);
+    }, 8000);
+    observer.observe(element, { childList: true, subtree: true });
 
-    window.googleTranslateElementInit = () => {
-      new window.google.translate.TranslateElement(
-        {
-          pageLanguage: "en",
-          includedLanguages: "en,bn",
-          autoDisplay: false,
-        },
-        "google_translate_element",
-      );
-    };
-  }, []);
+    if (!document.getElementById("anondo-translate-script")) {
+      window.anondoTranslateInit = () => {
+        new window.google.translate.TranslateElement(
+          { pageLanguage: "en", includedLanguages: "en,bn", autoDisplay: false },
+          "google_translate_element",
+        );
+      };
+      const script = document.createElement("script");
+      script.id = "anondo-translate-script";
+      script.src = "https://translate.google.com/translate_a/element.js?cb=anondoTranslateInit";
+      script.async = true;
+      script.onerror = () => { script.remove(); setTranslationFailed(true); };
+      document.body.append(script);
+    }
+
+    return () => { observer.disconnect(); clearTimeout(timeout); };
+  }, [language, languageRequested]);
+
+  function changeLanguage(event) {
+    setTranslationFailed(false);
+    setLanguage(event.target.value);
+    setLanguageRequested(true);
+  }
+
+  const selector = (className) => (
+    <select aria-label="Website language" value={language} onChange={changeLanguage}
+      className={className + " min-h-9 rounded border border-gray-300 bg-white px-2 text-sm text-gray-950"}>
+      <option value="">ভাষা বেছে নিন</option>
+      <option value="en">English</option>
+      <option value="bn">Bangla</option>
+    </select>
+  );
 
   return (
-    <header
-      className={`sticky top-0 left-0 w-full z-50 bg-white transition-shadow duration-300 ${
-        isScrolled ? "shadow-inner" : "shadow-none"
-      }`}
-    >
-      <div
-        className={`
-    hidden lg:block
-    bg-secondary text-white overflow-hidden transition-all duration-500
-    ${isScrolled ? "max-h-0 opacity-0 py-0" : "max-h-[80px] opacity-100 py-4"}
-  `}
-      >
-        <div className="custom-container mx-auto flex items-center justify-between text-base whitespace-nowrap gap-6">
-          <div className="flex flex-wrap items-center gap-6 text-base text-white">
-            <div className="flex items-center gap-2 hover:text-primary transition">
-              <FiPhoneCall />
-              <span className="tracking-wide">+880 1331-115500</span>
-            </div>
-
-            <span className="h-4 w-px bg-white/30" />
-
-            <div className="flex items-center gap-2 hover:text-primary transition">
-              <FiMail />
-              <span className="tracking-wide">
-                info.anondohousing@gmail.com
-              </span>
-            </div>
-
-            <span className="h-4 w-px bg-white/30" />
-
-            <div className="flex items-center gap-2 text-white">
-              <FiClock />
-              <span>Sat – Thu · 10 AM – 6 PM</span>
-            </div>
+    <header className="sticky top-0 z-50 w-full bg-white lg:-top-12 xl:-top-[66px]" lang="en">
+      <div className="hidden h-12 bg-secondary text-white lg:block xl:h-[66px]">
+        <div className="custom-container mx-auto flex h-full items-center justify-between gap-3 whitespace-nowrap text-sm xl:text-base">
+          <div className="flex items-center gap-3 xl:gap-6">
+            <a className="inline-flex min-h-9 items-center gap-2" href="tel:+8801331115500"><FiPhoneCall aria-hidden="true" /> +880 1331-115500</a>
+            <span className="h-4 w-px bg-white/30" aria-hidden="true" />
+            <a className="inline-flex min-h-9 items-center gap-2" href="mailto:info.anondohousing@gmail.com"><FiMail aria-hidden="true" /> info.anondohousing@gmail.com</a>
+            <span className="h-4 w-px bg-white/30" aria-hidden="true" />
+            <span className="inline-flex items-center gap-2"><FiClock aria-hidden="true" /> Sat – Thu · 10 AM – 6 PM</span>
           </div>
-
-          <div className="flex items-center gap-4 text-xl">
-            <Link href="https://facebook.com/AnondoHousing" target="_blank">
-              <FaFacebookF className="hover:text-primary transition-all transform duration-500 cursor-pointer" />
-            </Link>
-
-            <Link
-              href="https://linkedin.com/company/anondo-housing-society"
-              target="_blank"
-            >
-              <FaLinkedinIn className="hover:text-primary transition-all transform duration-500 cursor-pointer" />
-            </Link>
-
-            <Link href="https://instagram.com/aphs_bd/" target="_blank">
-              <FaInstagram className="hover:text-primary transition-all transform duration-500 cursor-pointer" />
-            </Link>
-
-            <Link
-              href="https://youtube.com/@AnondoHousingSocietyOfficial"
-              target="_blank"
-            >
-              <FaYoutube className="hover:text-primary transition-all transform duration-500 cursor-pointer" />
-            </Link>
-
-            <select
-              className="text-black text-base px-2 py-1 rounded ml-3"
-              onChange={(e) => {
-                const selectedLang = e.target.value;
-                const googleTranslateCombo =
-                  document.querySelector(".goog-te-combo");
-
-                if (googleTranslateCombo) {
-                  googleTranslateCombo.value = selectedLang;
-                  googleTranslateCombo.dispatchEvent(new Event("change"));
-                  return;
-                }
-
-                const waitForTranslate = setInterval(() => {
-                  const combo = document.querySelector(".goog-te-combo");
-                  if (combo) {
-                    combo.value = selectedLang;
-                    combo.dispatchEvent(new Event("change"));
-                    clearInterval(waitForTranslate);
-                  }
-                }, 300);
-              }}
-            >
-              <option value="">ভাষা বেছে নিন</option>
-              <option value="en">English</option>
-              <option value="bn">Bangla</option>
-            </select>
-          </div>
+          <div className="flex items-center gap-3"><SocialLinks />{selector("")}</div>
         </div>
       </div>
 
-      <div className="bg-white border-b">
-        <div className="custom-container mx-auto flex justify-between items-center">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-3">
-            <Image
-              src="/Anondo-Housing-Logo.png"
-              alt="Logo"
-              width={150}
-              height={150}
-            />
+      <div className="border-b bg-white">
+        <div className="custom-container mx-auto flex min-h-[94px] items-center justify-between gap-3 xl:min-h-[98px]">
+          <Link href="/" prefetch={false} className="relative block h-[90px] w-[150px] shrink-0">
+            <Image src="/Anondo-Housing-Logo.png" alt="Anondo Housing Society home" fill sizes="150px" className="object-contain" />
           </Link>
-
-          {/* Desktop Menu */}
-          <ul className="hidden lg:flex gap-8 font-semibold relative">
-            {menuItems.map((item, i) => (
-              <li key={i} className="relative group">
-                <Link
-                  href={item.path}
-                  className="hover:text-primary transition"
-                >
-                  {item.name}
-                </Link>
-
-                {/* Line underline */}
-                <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-primary transition-all duration-500 group-hover:w-full"></span>
-
-                {/* Dropdown */}
-                {item.submenu && (
-                  <ul className="absolute left-0 top-full mt-6 w-60 bg-white shadow-lg border rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50">
-                    {item.submenu.map((sub, j) => (
-                      <li key={j}>
-                        <Link
-                          href={sub.path}
-                          className="block px-5 py-2 text-gray-700 hover:bg-primary/10 hover:text-primary"
-                        >
-                          {sub.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            ))}
-          </ul>
-
-          <div className="hidden lg:block">
-            <Link href="/contact">
-              <button className="bg-primary text-white px-6 py-2 font-bold hover:bg-secondary transition-all rounded transform duration-500">
-                Contact Us
-              </button>
-            </Link>
-          </div>
-
-          <button
-            className="lg:hidden text-3xl text-primary z-50"
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-          >
-            {isMenuOpen ? <HiOutlineX /> : <HiOutlineMenu />}
+          <nav className="hidden lg:block" aria-label="Main navigation">
+            <ul className="flex items-center gap-3 text-sm font-semibold xl:gap-7 xl:text-base 2xl:gap-8">
+              {menuItems.map((item) => (
+                <li key={item.name}>
+                  {item.submenu ? (
+                    <details className="relative group"
+                      onPointerEnter={(event) => { if (event.pointerType === "mouse") event.currentTarget.open = true; }}
+                      onPointerLeave={(event) => {
+                        if (event.pointerType === "mouse" && !event.currentTarget.querySelector("ul")?.contains(document.activeElement)) event.currentTarget.open = false;
+                      }}
+                      onBlur={(event) => {
+                        if (!event.currentTarget.contains(event.relatedTarget) && !event.currentTarget.matches(":hover")) event.currentTarget.open = false;
+                      }}
+                      onKeyDown={(event) => {
+                        if (event.key !== "Escape" || !event.currentTarget.open) return;
+                        event.currentTarget.open = false;
+                        event.currentTarget.querySelector("summary")?.focus();
+                      }}>
+                      <summary onClick={(event) => {
+                        if (event.nativeEvent.pointerType === "mouse" && event.currentTarget.parentElement.open) event.preventDefault();
+                      }} className="relative flex min-h-10 cursor-pointer list-none items-center [&::-webkit-details-marker]:hidden">
+                        {item.name}
+                        <span aria-hidden="true" className={menuUnderline + " group-open:scale-x-100"} />
+                      </summary>
+                      <ul className="absolute left-0 top-full z-50 w-60 rounded-lg border bg-white p-2 shadow-lg">
+                        {item.submenu.map((sub) => <li key={sub.path}><Link href={sub.path} prefetch={false} onClick={(event) => { event.currentTarget.closest("details").open = false; }} className="block rounded px-3 py-3 hover:bg-primary/15">{sub.name}</Link></li>)}
+                      </ul>
+                    </details>
+                  ) : (
+                    <Link href={item.path} prefetch={false} className="group relative inline-flex min-h-10 items-center">
+                      {item.name}
+                      <span aria-hidden="true" className={menuUnderline} />
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <Link href="/contact" prefetch={false} className="hidden min-h-10 shrink-0 items-center rounded bg-primary px-4 font-bold text-slate-950 transition-colors hover:bg-secondary hover:text-white lg:inline-flex xl:px-6">Contact Us</Link>
+          <button type="button" aria-label={menuOpen ? "Close main menu" : "Open main menu"} aria-expanded={menuOpen}
+            aria-controls="mobile-main-menu" className="grid h-11 w-11 place-items-center text-3xl text-primary lg:hidden"
+            onClick={() => setMenuOpen(!menuOpen)}>
+            {menuOpen ? <HiOutlineX aria-hidden="true" /> : <HiOutlineMenu aria-hidden="true" />}
           </button>
         </div>
       </div>
 
-      {/* ========== MOBILE MENU ========== */}
-      <div
-        ref={menuRef}
-        className="lg:hidden fixed top-0 left-0 bg-white z-40 flex flex-col px-8 py-12 overflow-y-auto shadow-xl"
-        style={{ width: 0, height: 0, opacity: 0 }}
-      >
-        <ul className="flex flex-col gap-8 text-xl font-semibold">
-          {menuItems.map((item, i) => (
-            <li key={i}>
-              <Link
-                href={item.path}
-                className="hover:text-primary transition"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                {item.name}
-              </Link>
-
-              {/* Mobile dropdown */}
-              {item.submenu && (
-                <ul className="ml-4 mt-2 text-base text-gray-600">
-                  {item.submenu.map((sub, j) => (
-                    <li key={j}>
-                      <Link
-                        href={sub.path}
-                        onClick={() => setIsMenuOpen(false)}
-                        className="block py-1 hover:text-primary"
-                      >
-                        {sub.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+      <nav id="mobile-main-menu" aria-label="Mobile navigation" hidden={!menuOpen} data-lenis-prevent
+        className="main-menu-enter absolute inset-x-0 top-full h-[calc(100dvh-94px)] overflow-y-auto overscroll-contain border-b bg-white px-8 py-5 shadow-xl lg:hidden">
+        <ul className="space-y-3 text-lg font-semibold">
+          {menuItems.map((item) => (
+            <li key={item.name}>
+              {item.submenu ? (
+                <details>
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2">{item.name}<FiChevronDown aria-hidden="true" /></summary>
+                  <ul className="pl-4 font-medium">{item.submenu.map((sub) => <li key={sub.path}><Link href={sub.path} prefetch={false} onClick={() => setMenuOpen(false)} className="flex min-h-11 items-center">{sub.name}</Link></li>)}</ul>
+                </details>
+              ) : (
+                <Link href={item.path} prefetch={false} onClick={() => setMenuOpen(false)} className="flex min-h-11 items-center">{item.name}</Link>
               )}
             </li>
           ))}
         </ul>
-
-        <div className="mt-10">
-          <Link href="/contact-us">
-            <button className="w-full bg-primary text-white py-3 font-bold rounded-lg">
-              Contact Us
-            </button>
-          </Link>
-        </div>
-        {/* ===== Mobile Bottom Info Section ===== */}
-        <div className="mt-12 border-t pt-6 space-y-5 text-base font-medium">
-          {/* Contact Info */}
-          <div className="space-y-3 text-gray-700">
-            <div className="flex items-center gap-3">
-              <FiPhoneCall className="text-primary" />
-              <span>+880 1331-115500</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <FiMail className="text-primary" />
-              <span>anondohousings@gmail.com</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <FiClock className="text-primary" />
-              <span>Sat – Thu · 10 AM – 6 PM</span>
-            </div>
-          </div>
-
-          {/* Social Icons */}
-          <div className="flex justify-center gap-5 text-xl pt-4">
-            <Link href="https://facebook.com/AnondoHousing" target="_blank">
-              <FaFacebookF className="text-gray-600 hover:text-primary transition" />
-            </Link>
-
-            <Link
-              href="https://linkedin.com/company/anondo-housing-society"
-              target="_blank"
-            >
-              <FaLinkedinIn className="text-gray-600 hover:text-primary transition" />
-            </Link>
-
-            <Link href="https://instagram.com/aphs_bd/" target="_blank">
-              <FaInstagram className="text-gray-600 hover:text-primary transition" />
-            </Link>
-
-            <Link
-              href="https://youtube.com/@AnondoHousingSocietyOfficial"
-              target="_blank"
-            >
-              <FaYoutube className="text-gray-600 hover:text-primary transition" />
-            </Link>
-          </div>
-
-          {/* Language Selector */}
-          {/* <div className="pt-4">
-            <select
-              className="w-full border rounded-md px-3 py-2 text-sm"
-              onChange={(e) => {
-                const selectedLang = e.target.value;
-                const combo = document.querySelector(".goog-te-combo");
-                if (combo) {
-                  combo.value = selectedLang;
-                  combo.dispatchEvent(new Event("change"));
-                }
-              }}
-            >
-              <option value="">ভাষা বেছে নিন</option>
-              <option value="en">English</option>
-              <option value="bn">Bangla</option>
-            </select>
-          </div> */}
-        </div>
-      </div>
-      <div id="google_translate_element" style={{ display: "none" }}></div>
+        <Link href="/contact" prefetch={false} onClick={() => setMenuOpen(false)} className="my-4 flex min-h-11 items-center justify-center rounded bg-primary px-5 font-bold text-slate-950">Contact Us</Link>
+        <div className="flex flex-wrap items-center gap-3 border-t pt-3"><SocialLinks />{selector("")}</div>
+      </nav>
+      {translationFailed && <p role="status" className="absolute right-4 top-full max-w-xs rounded border bg-white p-3 text-sm text-gray-900">Translation is temporarily unavailable.</p>}
+      <div id="google_translate_element" hidden />
     </header>
   );
 }

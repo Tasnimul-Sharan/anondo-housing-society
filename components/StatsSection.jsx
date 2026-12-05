@@ -39,9 +39,9 @@ export default function StatsSection() {
                 {item.icon}
               </div>
 
-              <h3 className="text-3xl font-bold text-[#0064A7]">
+              <p className="text-3xl font-bold text-[#0064A7]">
                 {item.value}
-              </h3>
+              </p>
 
               <p className="text-lg text-black font-semibold mt-1">
                 {item.label}

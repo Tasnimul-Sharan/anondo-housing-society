@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 
 export default function ProjectsSection() {
   const projects = [
@@ -39,16 +40,12 @@ export default function ProjectsSection() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12 text-left">
           {projects.map((item, index) => (
             <div key={index} className="group">
-              <img
-                src={item.img}
-                alt={item.title}
-                className="w-full h-[380px] object-cover rounded-md"
-              />
+              <div className="relative h-[380px] overflow-hidden rounded-md bg-gray-100">
+                <Image src={item.img} alt={item.title} fill fetchPriority="low" sizes="(max-width: 767px) 90vw, (max-width: 1280px) 30vw, 400px" className="object-cover" />
+              </div>
 
-              <Link href={`/prokolpo/${item.slug}`}>
-                <button className="mt-6 bg-primary text-white font-semibold px-8 py-3 rounded shadow-md transition-all hover:bg-secondary transform duration-500">
+              <Link href={`/prokolpo/${item.slug}`} prefetch={false} className="mt-6 inline-flex min-h-11 items-center rounded bg-primary px-8 py-3 font-semibold text-slate-950 shadow-md transition-colors hover:bg-secondary hover:text-white">
                   {item.title}
-                </button>
               </Link>
             </div>
           ))}

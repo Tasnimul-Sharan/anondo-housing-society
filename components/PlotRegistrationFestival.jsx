@@ -1,28 +1,14 @@
 "use client";
 
 import {
-  FaCalendarAlt,
   FaExternalLinkAlt,
-  FaPlay,
   FaRegCalendarAlt,
   FaYoutube,
 } from "react-icons/fa";
 import SectionBadge from "@/components/SectionBadge";
+import VideoPreview from "./VideoPreview";
 
 export default function PlotRegistrationFestival() {
-  const videoId = "inzHvkTzRdg";
-
-  const videoUrl =
-    `https://www.youtube-nocookie.com/embed/${videoId}` +
-    `?autoplay=1` +
-    `&mute=1` +
-    `&loop=1` +
-    `&playlist=${videoId}` +
-    `&controls=1` +
-    `&rel=0` +
-    `&modestbranding=1` +
-    `&playsinline=1`;
-
   return (
     <section
       id="plot-registration-festival"
@@ -72,7 +58,7 @@ export default function PlotRegistrationFestival() {
 
           <h2 className="mx-auto mt-5 max-w-4xl text-3xl font-extrabold leading-tight text-gray-950 sm:text-4xl lg:text-5xl">
             প্লট রেজিস্ট্রেশন ও হস্তান্তর{" "}
-            <span className="text-primary">উৎসব ২০২৬</span>
+            <span className="text-[#a84a08]">উৎসব ২০২৬</span>
           </h2>
 
           <div className="mx-auto mt-5 h-[3px] w-32 rounded-full bg-primary" />
@@ -90,28 +76,19 @@ export default function PlotRegistrationFestival() {
             <div className="absolute left-1/2 top-0 z-20 h-1.5 w-28 -translate-x-1/2 rounded-b-full bg-primary sm:w-40" />
 
             <div className="relative aspect-video touch-pan-y overflow-hidden rounded-lg bg-gray-950">
-              <iframe
-                className="pointer-events-none absolute inset-0 h-full w-full"
-                src={videoUrl}
-                title="Plot Registration Festival 2026 | Anondo Housing Society"
-                loading="lazy"
-                tabIndex={-1}
-                allow="autoplay; accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allowFullScreen
-              />
-
+              <VideoPreview videoId="inzHvkTzRdg" title="Plot Registration Festival 2026" poster="/clients/client-9.jpg" />
+            </div>
+            <div className="flex justify-end pt-3">
               <a
                 href="https://youtu.be/inzHvkTzRdg"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Watch Plot Registration Festival 2026 on YouTube"
-                className="absolute bottom-3 right-3 z-30 inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-primary px-4 py-2.5 text-xs font-bold text-white shadow-xl backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:bg-secondary sm:bottom-5 sm:right-5 sm:px-6 sm:py-3 sm:text-sm"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-bold text-slate-950 transition-colors hover:bg-secondary hover:text-white"
               >
                 <FaYoutube className="text-base sm:text-lg" />
 
-                <span className="hidden sm:inline">Watch on YouTube</span>
-                <span className="sm:hidden">YouTube</span>
+                <span>Watch on YouTube</span>
 
                 <FaExternalLinkAlt className="text-[10px] sm:text-xs" />
               </a>

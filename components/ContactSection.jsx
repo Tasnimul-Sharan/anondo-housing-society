@@ -50,6 +50,7 @@ export default function ContactSection() {
             <input
               type="text"
               name="name"
+              aria-label="Your name"
               placeholder="Your Name *"
               className="w-full bg-[#e9e9e9] p-4 outline-none"
               required
@@ -57,6 +58,7 @@ export default function ContactSection() {
             <input
               type="email"
               name="email"
+              aria-label="Email"
               placeholder="Email *"
               className="w-full bg-[#e9e9e9] p-4 outline-none"
               required
@@ -74,6 +76,7 @@ export default function ContactSection() {
             <input
               type="text"
               name="subject"
+              aria-label="Subject"
               placeholder="Subject *"
               className="w-full bg-[#e9e9e9] p-4 outline-none"
               required
@@ -82,6 +85,7 @@ export default function ContactSection() {
 
           <textarea
             name="message"
+            aria-label="Message"
             placeholder="Message"
             className="w-full bg-[#e9e9e9] p-4 h-40 resize-none outline-none"
             required
@@ -89,7 +93,7 @@ export default function ContactSection() {
 
           <button
             type="submit"
-            className="bg-orange-500 hover:bg-orange-600 text-white font-semibold px-8 py-3 transition"
+            className="bg-primary text-slate-950 hover:bg-orange-500 font-semibold px-8 py-3 transition-colors"
           >
             SEND MESSAGE
           </button>

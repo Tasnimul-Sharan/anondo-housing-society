@@ -1,7 +1,8 @@
 "use client";
 
-import { FaCalendarAlt, FaExternalLinkAlt, FaPlay } from "react-icons/fa";
+import { FaCalendarAlt, FaExternalLinkAlt } from "react-icons/fa";
 import SectionBadge from "./SectionBadge";
+import VideoPreview from "./VideoPreview";
 
 export default function AGMDocumentary() {
   return (
@@ -19,7 +20,7 @@ export default function AGMDocumentary() {
 
           <h2 className="text-4xl font-extrabold leading-[1.08] tracking-[-0.04em] text-gray-950 md:text-5xl lg:text-6xl">
             বার্ষিক সাধারণ সভার{" "}
-            <span className="bg-primary bg-clip-text text-transparent">
+            <span className="text-[#a84a08]">
               বিশেষ মুহূর্ত
             </span>
           </h2>
@@ -40,48 +41,18 @@ export default function AGMDocumentary() {
           </div>
           <div className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-r from-primary/25 via-secondary/20 to-tertiary/20 blur-3xl" />
           <div className="relative overflow-hidden rounded-[2.2rem] border border-white/80 bg-white/85 p-3 shadow-[0_30px_90px_rgba(15,23,42,0.18)] backdrop-blur-2xl">
-            <div className="relative overflow-hidden rounded-[1.65rem] bg-black shadow-2xl">
-              <iframe
-                className="aspect-video w-full pointer-events-none"
-                src="https://www.youtube.com/embed/XtCLHvVdrto?autoplay=1&mute=1&loop=1&playlist=XtCLHvVdrto&controls=0&rel=0&modestbranding=1&playsinline=1"
-                title="AGM 2026 Documentary | Annual General Meeting Highlights | Future Plans & Success Story"
-                allow="autoplay; encrypted-media; picture-in-picture"
-                allowFullScreen
-              />
-              {/* <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-black/30" /> */}
-              <div className="pointer-events-none absolute left-5 top-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/55 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-white backdrop-blur-md">
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
-                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-primary" />
-                </span>
-                Now Playing
-              </div>
-
-              <div className="pointer-events-none absolute bottom-0 left-0 right-0 p-6 md:p-8">
-                <div className="max-w-2xl">
-                  <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-xs font-semibold uppercase tracking-[0.22em] text-white backdrop-blur-md">
-                    <FaPlay className="text-[10px] text-primary" />
-                    AGM 2026
-                  </p>
-
-                  {/* <h3 className="text-2xl font-bold leading-tight text-white md:text-4xl">
-                    Anondo Housing Society AGM 2026 Documentary
-                  </h3>
-
-                  <p className="mt-3 max-w-xl text-sm leading-6 text-white/75 md:text-base">
-                    Annual General Meeting Highlights, Future Plans & Success
-                    Story
-                  </p> */}
-                </div>
-              </div>
+            <div className="relative aspect-video overflow-hidden rounded-xl bg-gray-950">
+              <VideoPreview videoId="XtCLHvVdrto" title="AGM 2026 Documentary" poster="/agm/agm-01.jpg" />
+            </div>
+            <div className="flex justify-end pt-3">
               <a
                 href="https://youtu.be/XtCLHvVdrto?si=gE4dGadsEgC7ydv5"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="absolute bottom-6 right-6 z-20 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-bold text-white shadow-[0_15px_35px_rgba(246,133,33,0.35)] transition duration-300 hover:-translate-y-1 hover:bg-secondary hover:shadow-[0_18px_40px_rgba(0,114,188,0.35)]"
+                className="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-5 py-2 text-sm font-bold text-slate-950 transition-colors hover:bg-secondary hover:text-white"
               >
-                Watch Video
-                <FaExternalLinkAlt className="text-xs" />
+                Watch Video on YouTube
+                <FaExternalLinkAlt aria-hidden="true" className="text-xs" />
               </a>
             </div>
           </div>

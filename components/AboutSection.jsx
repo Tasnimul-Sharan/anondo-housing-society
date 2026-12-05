@@ -10,9 +10,11 @@ export default function AboutSection() {
           <div className="col-span-2">
             <Image
               src="/about3.jpg"
-              alt="about"
+              alt="আনন্দ হাউজিং সোসাইটির প্রকল্প"
               width={600}
-              height={400}
+              height={600}
+              fetchPriority="low"
+              sizes="(max-width: 768px) 90vw, 540px"
               className="rounded-md w-full h-auto object-cover"
             />
           </div>
@@ -44,10 +46,8 @@ export default function AboutSection() {
             বসবাসের জন্য আপনাকে স্বাগতম।
           </p>
 
-          <Link href="/projects">
-            <button className="bg-primary text-white font-semibold px-6 py-2 rounded-md hover:bg-amber-600 transition">
+          <Link href="/projects" prefetch={false} className="inline-flex min-h-11 items-center rounded-md bg-primary px-6 py-2 font-semibold text-slate-950 transition-colors hover:bg-secondary hover:text-white">
               আমাদের কথা
-            </button>
           </Link>
         </div>
       </div>

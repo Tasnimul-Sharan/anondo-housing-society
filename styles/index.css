@@ -1,24 +1,108 @@
-/* @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@300;400;500;600;700&display=swap");
-
-@import "tailwindcss/base";
-@import "tailwindcss/components";
-@import "tailwindcss/utilities"; 
-
-*/
-
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Noto+Sans+Bengali:wght@300;400;500;600;700&display=swap");
-
 @import "tailwindcss/base";
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
 
-body {
-  font-family: "Poppins", "Noto Sans Bengali", sans-serif;
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/poppins-latin-300-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 300;
+  font-display: optional;
 }
 
-*:focus {
-  outline: none;
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/poppins-latin-400-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: optional;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/poppins-latin-500-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: optional;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/poppins-latin-600-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: optional;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/poppins-latin-700-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: optional;
+}
+
+@font-face {
+  font-family: "Noto Sans Bengali";
+  src: url("/fonts/noto-sans-bengali-bengali-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: optional;
+  unicode-range: U+0951-0952,U+0964-0965,U+0980-09FE,U+1CD0,U+1CD2,U+1CD5-1CD6,U+1CD8,U+1CE1,U+1CEA,U+1CED,U+1CF2,U+1CF5-1CF7,U+200C-200D,U+20B9,U+25CC,U+A8F1;
+}
+
+body {
+  font-family: "Poppins", "Noto Sans Bengali", "Nirmala UI", system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid #0064a7;
+  outline-offset: 3px;
+}
+
+#main-content {
+  scroll-margin-top: 100px;
+}
+
+.hero-photo-shade {
+  background: radial-gradient(ellipse at 50% 48%, rgb(2 6 23 / 54%) 15%, rgb(2 6 23 / 32%) 48%, rgb(2 6 23 / 10%) 89%);
+}
+
+.hero-photo-text {
+  text-shadow: 0 1px 3px rgb(2 6 23 / 92%), 0 2px 16px rgb(2 6 23 / 80%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-image-motion {
+    animation: hero-zoom-out 5s ease-out both;
+  }
+
+  .hero-copy-motion > * {
+    animation: hero-copy-enter 800ms ease-out both;
+  }
+
+  .hero-copy-motion > :nth-child(2) { animation-delay: 140ms; }
+  .hero-copy-motion > :nth-child(3) { animation-delay: 280ms; }
+  .hero-copy-motion > :nth-child(4) { animation-delay: 420ms; }
+
+  .main-menu-enter {
+    animation: main-menu-enter 260ms ease-out both;
+  }
+}
+
+@keyframes hero-zoom-out {
+  from { transform: scale(1.14); }
+  to { transform: scale(1); }
+}
+
+@keyframes hero-copy-enter {
+  from { opacity: .8; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes main-menu-enter {
+  from { transform: translateX(-1.5rem); opacity: .5; }
+  to { transform: translateX(0); opacity: 1; }
 }
 
 .custom-container {
@@ -32,7 +116,6 @@ h4,
 h5,
 h6 {
   @apply font-bold;
-  @apply tracking-tighter;
   @apply leading-tight;
 }
 

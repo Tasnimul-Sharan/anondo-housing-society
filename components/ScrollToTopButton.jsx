@@ -1,8 +1,6 @@
-import React, { useState, useEffect, useRef } from "react";
-import gsap from "gsap";
+import { useState, useEffect } from "react";
 const ScrollToTopButton = () => {
   const [isVisible, setIsVisible] = useState(false);
-  const buttonRef = useRef(null);
   const toggleVisibility = () => {
     if (window.scrollY > 200) {
       setIsVisible(true);
@@ -14,38 +12,26 @@ const ScrollToTopButton = () => {
   const scrollToTop = () => {
     window.scrollTo({
       top: 0,
-      behavior: "smooth",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
     });
   };
 
   useEffect(() => {
-    window.addEventListener("scroll", toggleVisibility);
+    toggleVisibility();
+    window.addEventListener("scroll", toggleVisibility, { passive: true });
     return () => window.removeEventListener("scroll", toggleVisibility);
   }, []);
-
-  useEffect(() => {
-    if (buttonRef.current) {
-      gsap.fromTo(
-        buttonRef.current,
-        { scale: 1 },
-        {
-          scale: 1.1,
-          ease: "power1.inOut",
-          repeat: -1,
-          yoyo: true,
-          duration: 1.2,
-        }
-      );
-    }
-  }, [isVisible]);
 
   return (
     <div>
       {isVisible && (
         <button
-          ref={buttonRef}
+          type="button"
+          lang="en"
+          aria-label="Scroll to top"
+          title="Scroll to top"
           onClick={scrollToTop}
-          className="fixed bottom-28 right-8 w-12 h-12 rounded-full bg-primary hover:bg-primary_secondary text-white flex items-center justify-center transition-all transform duration-500 !z-40"
+          className="fixed bottom-20 right-5 sm:bottom-24 sm:right-8 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-slate-950 hover:bg-orange-500"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -54,6 +40,7 @@ const ScrollToTopButton = () => {
             strokeWidth={2}
             stroke="currentColor"
             className="w-6 h-6"
+            aria-hidden="true"
           >
             <path
               strokeLinecap="round"
