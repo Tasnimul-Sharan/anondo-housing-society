@@ -130,7 +130,7 @@ function FeaturedPrevArrow({ onClick }) {
       type="button"
       onClick={onClick}
       aria-label="Previous testimonial"
-      className="absolute left-5 top-1/2 z-30 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-white/15 text-white backdrop-blur-md transition hover:bg-primary lg:flex"
+      className="absolute left-5 top-1/2 z-30 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-white/15 text-white backdrop-blur-md transition-all transform duration-500 hover:scale-105 hover:bg-primary lg:flex"
     >
       <FaChevronLeft className="text-sm" />
     </button>
@@ -143,7 +143,7 @@ function FeaturedNextArrow({ onClick }) {
       type="button"
       onClick={onClick}
       aria-label="Next testimonial"
-      className="absolute right-5 top-1/2 z-30 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-white/15 text-white backdrop-blur-md transition hover:bg-primary lg:flex"
+      className="absolute right-5 top-1/2 z-30 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-white/15 text-white backdrop-blur-md transition-all transform duration-500 hover:scale-105 hover:bg-primary lg:flex"
     >
       <FaChevronRight className="text-sm" />
     </button>

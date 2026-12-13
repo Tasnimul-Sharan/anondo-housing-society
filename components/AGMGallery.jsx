@@ -102,7 +102,7 @@ export default function AGMGallery() {
               <span className="absolute inset-x-0 bottom-0 flex justify-center p-4" aria-hidden="true">
                 <span
                   className="opacity-90 md:opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100
-                  transition-opacity bg-primary text-slate-950 px-5 py-2 rounded-md flex items-center gap-2"
+                  transition-all transform duration-500 bg-primary text-off_white hover:bg-secondary hover:text-white px-5 py-2 rounded-md flex items-center gap-2"
                 >
                   <FiEye />
                   View Image

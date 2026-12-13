@@ -39,7 +39,7 @@ function SocialLinks() {
     <div className="flex items-center gap-1 lg:gap-2">
       {socials.map(([label, href, Icon]) => (
         <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}
-          className="grid h-9 w-9 place-items-center rounded text-lg transition-colors hover:bg-black/15">
+          className="grid h-9 w-9 place-items-center rounded text-lg transition-all transform duration-500 hover:bg-black/15">
           <Icon aria-hidden="true" />
         </a>
       ))}
@@ -159,7 +159,7 @@ export default function Navbar() {
                         <span aria-hidden="true" className={menuUnderline + " group-open:scale-x-100"} />
                       </summary>
                       <ul className="absolute left-0 top-full z-50 w-60 rounded-lg border bg-white p-2 shadow-lg">
-                        {item.submenu.map((sub) => <li key={sub.path}><Link href={sub.path} prefetch={false} onClick={(event) => { event.currentTarget.closest("details").open = false; }} className="block rounded px-3 py-3 hover:bg-primary/15">{sub.name}</Link></li>)}
+                        {item.submenu.map((sub) => <li key={sub.path}><Link href={sub.path} prefetch={false} onClick={(event) => { event.currentTarget.closest("details").open = false; }} className="block rounded px-3 py-3 transition-colors duration-500 hover:bg-primary/15">{sub.name}</Link></li>)}
                       </ul>
                     </details>
                   ) : (
@@ -172,7 +172,7 @@ export default function Navbar() {
               ))}
             </ul>
           </nav>
-          <Link href="/contact" prefetch={false} className="hidden min-h-10 shrink-0 items-center rounded bg-primary px-4 font-bold text-slate-950 transition-colors hover:bg-secondary hover:text-white lg:inline-flex xl:px-6">Contact Us</Link>
+          <Link href="/contact" prefetch={false} className="hidden min-h-10 shrink-0 items-center rounded bg-primary px-4 font-bold text-off_white transition-all transform duration-500 hover:-translate-y-0.5 hover:bg-secondary hover:text-white lg:inline-flex xl:px-6">Contact Us</Link>
           <button type="button" aria-label={menuOpen ? "Close main menu" : "Open main menu"} aria-expanded={menuOpen}
             aria-controls="mobile-main-menu" className="grid h-11 w-11 place-items-center text-3xl text-primary lg:hidden"
             onClick={() => setMenuOpen(!menuOpen)}>
@@ -197,7 +197,7 @@ export default function Navbar() {
             </li>
           ))}
         </ul>
-        <Link href="/contact" prefetch={false} onClick={() => setMenuOpen(false)} className="my-4 flex min-h-11 items-center justify-center rounded bg-primary px-5 font-bold text-slate-950">Contact Us</Link>
+        <Link href="/contact" prefetch={false} onClick={() => setMenuOpen(false)} className="my-4 flex min-h-11 items-center justify-center rounded bg-primary px-5 font-bold text-off_white transition-all transform duration-500 hover:bg-secondary hover:text-white">Contact Us</Link>
         <div className="flex flex-wrap items-center gap-3 border-t pt-3"><SocialLinks />{selector("")}</div>
       </nav>
       {translationFailed && <p role="status" className="absolute right-4 top-full max-w-xs rounded border bg-white p-3 text-sm text-gray-900">Translation is temporarily unavailable.</p>}

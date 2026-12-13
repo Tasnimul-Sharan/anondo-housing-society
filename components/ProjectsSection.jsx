@@ -44,7 +44,7 @@ export default function ProjectsSection() {
                 <Image src={item.img} alt={item.title} fill fetchPriority="low" sizes="(max-width: 767px) 90vw, (max-width: 1280px) 30vw, 400px" className="object-cover" />
               </div>
 
-              <Link href={`/prokolpo/${item.slug}`} prefetch={false} className="mt-6 inline-flex min-h-11 items-center rounded bg-primary px-8 py-3 font-semibold text-slate-950 shadow-md transition-colors hover:bg-secondary hover:text-white">
+              <Link href={`/prokolpo/${item.slug}`} prefetch={false} className="mt-6 inline-flex min-h-11 items-center rounded bg-primary px-8 py-3 font-semibold text-off_white shadow-md transition-all transform duration-500 hover:-translate-y-0.5 hover:bg-secondary hover:text-white">
                   {item.title}
               </Link>
             </div>

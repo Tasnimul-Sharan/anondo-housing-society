@@ -75,7 +75,7 @@ export default function LandingPage() {
     setActiveIndex((index) => (index + step + sliderData.length) % sliderData.length);
   }
 
-  const control = "grid h-11 w-11 place-items-center rounded-full border-2 border-primary bg-slate-950/65 text-white transition-colors hover:bg-primary hover:text-slate-950";
+  const control = "grid h-11 w-11 place-items-center rounded-full border-2 border-primary bg-slate-950/65 text-white transition-all transform duration-500 hover:scale-105 hover:bg-primary hover:text-off_white";
 
   return (
     <section
@@ -110,10 +110,10 @@ export default function LandingPage() {
         <div className="mt-4 flex flex-wrap justify-center gap-3 sm:gap-4">
           {slide.buttons.map((button) => (
             <Link key={button.link} href={button.link} prefetch={false}
-              className={`inline-flex min-h-11 items-center justify-center rounded border px-5 py-2 text-sm font-bold transition-colors sm:text-base ${
+              className={`inline-flex min-h-11 items-center justify-center rounded border px-5 py-2 text-sm font-bold transition-all transform duration-500 hover:-translate-y-0.5 sm:text-base ${
                 button.variant === "primary"
-                  ? "border-primary bg-primary text-slate-950 hover:border-secondary hover:bg-secondary hover:text-white"
-                  : "border-primary bg-slate-950/80 text-[#ffc185] hover:bg-primary hover:text-slate-950"
+                  ? "border-primary bg-primary text-off_white hover:border-secondary hover:bg-secondary hover:text-white"
+                  : "border-primary bg-slate-950/80 text-[#ffc185] hover:bg-primary hover:text-off_white"
               }`}
             >
               {button.text}

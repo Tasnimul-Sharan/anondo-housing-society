@@ -15,7 +15,10 @@ import jobDetailsHandler from "../../pages/api/recruitment/jobs/[id].js";
 import applyHandler from "../../pages/api/recruitment/applications.js";
 import applicationsListHandler from "../../pages/api/admin/applications/index.js";
 import reviewHandler from "../../pages/api/admin/applications/[id]/index.js";
-import cvHandler from "../../pages/api/admin/applications/[id]/cv.js";
+import cvHandler, {
+  buildContentDisposition,
+  resolveCvFilename,
+} from "../../pages/api/admin/applications/[id]/cv.js";
 import overviewHandler from "../../pages/api/admin/overview.js";
 import cleanupHandler from "../../pages/api/admin/cv-cleanup.js";
 import publicLiveHandler from "../../pages/api/recruitment/live.js";
@@ -99,6 +102,9 @@ test("full recruitment flow on Postgres + Cloudinary + per-position applicant co
       json(body) {
         this.body = body;
       },
+      end(body) {
+        this.rawBody = body;
+      },
     };
     await handler({ method: "GET", headers: {}, query: {}, ...req }, res);
     return res;
@@ -107,7 +113,8 @@ test("full recruitment flow on Postgres + Cloudinary + per-position applicant co
   async function multipart(
     jobId,
     email = "applicant@example.test",
-    file = "%PDF-1.7\n" + "fixture".repeat(50)
+    file = "%PDF-1.7\n" + "fixture".repeat(50),
+    fileName = "CV update 29th Nov.pdf"
   ) {
     const data = new FormData();
     for (const [key, value] of Object.entries({
@@ -123,7 +130,7 @@ test("full recruitment flow on Postgres + Cloudinary + per-position applicant co
     })) {
       data.set(key, value);
     }
-    data.set("cv", new Blob([file], { type: "application/pdf" }), "cv.pdf");
+    data.set("cv", new Blob([file], { type: "application/pdf" }), fileName);
     const request = new Request("http://localhost/api/recruitment/applications", {
       method: "POST",
       body: data,
@@ -144,6 +151,9 @@ test("full recruitment flow on Postgres + Cloudinary + per-position applicant co
       },
       json(body) {
         this.body = body;
+      },
+      end(body) {
+        this.rawBody = body;
       },
     };
     await applyHandler(stream, res);
@@ -264,10 +274,86 @@ test("full recruitment flow on Postgres + Cloudinary + per-position applicant co
   });
   assert.equal(saved.body.application.status, "shortlisted");
 
-  const cv = await call(cvHandler, { headers: adminHeaders, query });
+  const cv = await call(cvHandler, {
+    headers: { ...adminHeaders, host: "localhost:3000" },
+    query,
+  });
   assert.equal(cv.code, 200);
+  assert.equal(cv.body.name, "CV update 29th Nov.pdf");
   const download = new URL(cv.body.url);
+  assert.equal(download.origin, "http://localhost:3000");
   assert.ok(download.searchParams.get("signature"));
+
+  const sampleBytes = Buffer.from("%PDF-1.7\nsample-cv-payload");
+  const realFetch = globalThis.fetch;
+  t.mock.method(globalThis, "fetch", async (url, init) => {
+    if (String(url).includes("api.cloudinary.com/v1_1/test-cloud/raw/download")) {
+      return new Response(sampleBytes, {
+        status: 200,
+        headers: {
+          "content-type": "application/octet-stream",
+          "content-disposition": 'attachment; filename="rh8nhfkrmtwm1hwykrlu0lv6m.pdf"',
+        },
+      });
+    }
+    return realFetch(url, init);
+  });
+
+  // 1) Immediate admin download preserves original uploaded cv_name (never Cloudinary temp ID)
+  const directCv = await call(cvHandler, {
+    headers: adminHeaders,
+    query: { id: submitted.body.id, download: "1" },
+  });
+  assert.equal(directCv.code, 200);
+  assert.equal(directCv.headers["Content-Type"], "application/pdf");
+  assert.match(
+    directCv.headers["Content-Disposition"],
+    /filename="CV update 29th Nov\.pdf"/
+  );
+  assert.match(
+    directCv.headers["Content-Disposition"],
+    /filename\*=UTF-8''CV%20update%2029th%20Nov\.pdf/
+  );
+  assert.deepEqual(directCv.rawBody, sampleBytes);
+
+  // 2) Shareable 5-minute signed link downloads without admin session and keeps original cv_name
+  const signedCv = await call(cvHandler, {
+    query: {
+      id: submitted.body.id,
+      download: download.searchParams.get("download"),
+      expires_at: download.searchParams.get("expires_at"),
+      signature: download.searchParams.get("signature"),
+    },
+  });
+  assert.equal(signedCv.code, 200);
+  assert.match(
+    signedCv.headers["Content-Disposition"],
+    /filename="CV update 29th Nov\.pdf"/
+  );
+
+  // 3) Tampered or expired signed link is rejected with 401
+  const badSig = await call(cvHandler, {
+    query: {
+      id: submitted.body.id,
+      download: "1",
+      expires_at: download.searchParams.get("expires_at"),
+      signature: "0".repeat(64),
+    },
+  });
+  assert.equal(badSig.code, 401);
+
+  assert.equal(
+    resolveCvFilename("CV update 29th Nov", "recruitment/cvs/abc.docx"),
+    "CV update 29th Nov.docx"
+  );
+  assert.match(
+    buildContentDisposition("MAHFUJUR RAHAMAN CV ( MGI).pdf"),
+    /filename\*=UTF-8''MAHFUJUR%20RAHAMAN%20CV%20%28%20MGI%29\.pdf/
+  );
+  assert.match(
+    buildContentDisposition("আনন্দ সিভি.pdf"),
+    /filename="cv\.pdf"; filename\*=UTF-8''%E0%A6%86%E0%A6%A8%E0%A6%A8%E0%A7%8D%E0%A6%A6/
+  );
 
   // Overview stats
   const overview = await call(overviewHandler, { headers: adminHeaders });

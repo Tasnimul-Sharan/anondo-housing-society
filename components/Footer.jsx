@@ -161,7 +161,7 @@ function SocialIcon({ icon, href, label }) {
       aria-label={label}
       target="_blank"
       rel="noopener noreferrer"
-      className="w-11 h-11 rounded-full border border-white flex items-center justify-center hover:bg-blue-900 transition-colors"
+      className="w-11 h-11 rounded-full border border-white flex items-center justify-center hover:bg-blue-900 transition-all transform duration-500 hover:scale-105"
     >
       {icon}
     </Link>

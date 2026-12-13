@@ -5,12 +5,29 @@ import { apiRequest } from "@/lib/recruitment/client";
 import { APPLICATION_STATUSES } from "@/lib/recruitment/validation.mjs";
 import s from "@/styles/Recruitment.module.css";
 
+function extractDownloadFilename(disposition, fallback) {
+  if (typeof disposition === "string") {
+    const utf8Match = disposition.match(/filename\*\s*=\s*UTF-8''([^;\r\n]+)/i);
+    if (utf8Match?.[1]) {
+      try {
+        return decodeURIComponent(utf8Match[1]);
+      } catch {
+        // Fall through to quoted ASCII filename
+      }
+    }
+    const asciiMatch = disposition.match(/filename\s*=\s*"([^"\r\n]+)"/i);
+    if (asciiMatch?.[1]) return asciiMatch[1];
+  }
+  return fallback || "cv.pdf";
+}
+
 export default function ApplicationReview({ id, onClose, onSaved }) {
   const [application, setApplication] = useState(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const [download, setDownload] = useState(null);
+  const [downloading, setDownloading] = useState(false);
+  const [fallbackLink, setFallbackLink] = useState(null);
   const [loading, setLoading] = useState(true);
   async function load() {
     setLoading(true); setError("");
@@ -19,14 +36,44 @@ export default function ApplicationReview({ id, onClose, onSaved }) {
     finally { setLoading(false); }
   }
   useEffect(() => { load(); }, [id]);
-  async function cvLink(copy = false) {
-    setBusy(true); setError(""); setMessage("");
+  async function downloadCv() {
+    setDownloading(true); setBusy(true); setError(""); setMessage(""); setFallbackLink(null);
+    try {
+      const response = await fetch(`/api/admin/applications/${id}/cv?download=1`, {
+        credentials: "same-origin",
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error || "Could not download CV. Please try again.");
+      }
+      const blob = await response.blob();
+      const fileName = extractDownloadFilename(
+        response.headers.get("content-disposition"),
+        application?.cv_name
+      );
+      const objectUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = objectUrl;
+      anchor.download = fileName;
+      anchor.style.display = "none";
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+    } catch (err) { setError(err.message); }
+    finally { setDownloading(false); setBusy(false); }
+  }
+  async function copyCvLink() {
+    setBusy(true); setError(""); setMessage(""); setFallbackLink(null);
     try {
       const result = await apiRequest(`/api/admin/applications/${id}/cv`, {}, true);
-      setDownload(result);
-      if (copy) {
-        try { await navigator.clipboard.writeText(result.url); setMessage("CV link copied. It expires in 5 minutes."); }
-        catch { setMessage("Use the download link below. It expires in 5 minutes."); }
+      const shareUrl = new URL(result.url, window.location.origin).toString();
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        setMessage("CV link copied. It expires in 5 minutes.");
+      } catch {
+        setFallbackLink({ url: shareUrl, name: result.name });
+        setMessage("Use the download link below. It expires in 5 minutes.");
       }
     } catch (err) { setError(err.message); }
     finally { setBusy(false); }
@@ -49,8 +96,8 @@ export default function ApplicationReview({ id, onClose, onSaved }) {
         {application.portfolio_url && <><dt>Portfolio</dt><dd><a href={application.portfolio_url} target="_blank" rel="noopener noreferrer">{application.portfolio_url}</a></dd></>}
         <dt>CV</dt><dd>{application.cv_name} ({Math.ceil(application.cv_bytes / 1024)} KB)</dd>
       </dl>
-      <div className={s.row}><button className={s.secondary} disabled={busy} onClick={() => cvLink()}><FaDownload />Get CV download</button><button className={s.secondary} disabled={busy} onClick={() => cvLink(true)}><FaLink />Copy CV link</button></div>
-      {download && <p className={s.notice}><a className="underline" href={download.url} target="_blank" rel="noopener noreferrer">Download {download.name}</a><br />Link expires in 5 minutes.</p>}
+      <div className={s.row}><button type="button" className={s.secondary} disabled={busy} onClick={downloadCv}><FaDownload />{downloading ? "Downloading..." : "Download CV"}</button><button type="button" className={s.secondary} disabled={busy} onClick={copyCvLink}><FaLink />Copy CV link</button></div>
+      {fallbackLink && <p className={s.notice}><a className="underline" href={fallbackLink.url} download={fallbackLink.name}>Download {fallbackLink.name}</a><br />Link expires in 5 minutes.</p>}
       <details className="my-4 text-sm"><summary className="cursor-pointer">Stored Cloudinary URL</summary><p className="mt-2 break-all text-gray-600">{application.cv_url}</p></details>
       <form onSubmit={save} className={s.formSection}>
         <div className={s.grid}>

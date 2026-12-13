@@ -84,7 +84,7 @@ export default function PlotRegistrationFestival() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Watch Plot Registration Festival 2026 on YouTube"
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-bold text-slate-950 transition-colors hover:bg-secondary hover:text-white"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-bold text-off_white transition-all transform duration-500 hover:-translate-y-0.5 hover:bg-secondary hover:text-white"
               >
                 <FaYoutube className="text-base sm:text-lg" />
 

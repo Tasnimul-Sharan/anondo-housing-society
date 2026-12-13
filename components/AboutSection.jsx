@@ -46,7 +46,7 @@ export default function AboutSection() {
             বসবাসের জন্য আপনাকে স্বাগতম।
           </p>
 
-          <Link href="/projects" prefetch={false} className="inline-flex min-h-11 items-center rounded-md bg-primary px-6 py-2 font-semibold text-slate-950 transition-colors hover:bg-secondary hover:text-white">
+          <Link href="/projects" prefetch={false} className="inline-flex min-h-11 items-center rounded-md bg-primary px-6 py-2 font-semibold text-off_white transition-all transform duration-500 hover:-translate-y-0.5 hover:bg-secondary hover:text-white">
               আমাদের কথা
           </Link>
         </div>

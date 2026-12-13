@@ -144,7 +144,7 @@ export default function ContactPageSection() {
 
           <button
             type="submit"
-            className="bg-orange-500 hover:bg-orange-600 text-white font-semibold px-8 py-3 transition"
+            className="bg-orange-500 hover:bg-orange-600 text-white font-semibold px-8 py-3 transition-all transform duration-500 hover:-translate-y-0.5"
           >
             SEND MESSAGE
           </button>

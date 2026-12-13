@@ -42,14 +42,14 @@ export default function LiveChatLauncher() {
   }, [status]);
 
   if (status === "ready") return null;
-  const position = "fixed bottom-5 right-5 z-40 rounded-full bg-primary text-slate-950 shadow-lg sm:bottom-8 sm:right-8";
+  const position = "fixed bottom-5 right-5 z-40 rounded-full bg-primary text-off_white shadow-lg transition-all transform duration-500 hover:scale-105 hover:bg-orange-500 sm:bottom-8 sm:right-8";
   if (status === "unavailable") {
     return <Link lang="en" prefetch={false} href="/contact" className={position + " flex min-h-12 items-center px-4 text-sm font-semibold"}>Contact us</Link>;
   }
   return (
     <button type="button" lang="en" aria-label={status === "loading" ? "Opening live chat" : "Open live chat"}
       title="Open live chat" disabled={status === "loading"} onClick={() => setStatus("loading")}
-      className={position + " grid h-12 w-12 place-items-center hover:bg-orange-500"}>
+      className={position + " grid h-12 w-12 place-items-center"}>
       <FaComment aria-hidden="true" />
     </button>
   );

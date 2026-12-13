@@ -61,17 +61,17 @@ export default apiHandler(["POST"], async (req, res) => {
     }
 
     const id = randomUUID();
+    const cvName = (cv.originalFilename || `cv.${extension}`)
+      .replace(/[\x00-\x1f]/g, "")
+      .slice(0, 200);
     uploadedId = `recruitment/cvs/${id}.${extension}`;
     const upload = await media.uploader.upload(cv.filepath, {
       public_id: uploadedId,
+      filename_override: cvName,
       resource_type: "raw",
       type: "authenticated",
       overwrite: false,
     });
-
-    const cvName = (cv.originalFilename || `cv.${extension}`)
-      .replace(/[\x00-\x1f]/g, "")
-      .slice(0, 200);
 
     try {
       await db.query(

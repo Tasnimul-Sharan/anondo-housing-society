@@ -128,7 +128,7 @@ export default function OfferPopup() {
             <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <a
                 href="tel:+8801331115500"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-base font-bold text-white shadow-lg transition hover:bg-primary/90"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-base font-bold text-white shadow-lg transition-all transform duration-500 hover:-translate-y-0.5 hover:bg-primary/90"
               >
                 <FaPhoneAlt /> যোগাযোগ করুন
               </a>
@@ -136,7 +136,7 @@ export default function OfferPopup() {
                 href="https://www.anondobhubon.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-secondary px-5 py-3 text-base font-bold text-white shadow-lg transition hover:bg-secondary/90"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-secondary px-5 py-3 text-base font-bold text-white shadow-lg transition-all transform duration-500 hover:-translate-y-0.5 hover:bg-secondary/90"
               >
                 <FaGlobe /> ওয়েবসাইট দেখুন
               </a>

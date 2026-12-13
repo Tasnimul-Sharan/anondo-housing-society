@@ -31,7 +31,7 @@ const ScrollToTopButton = () => {
           aria-label="Scroll to top"
           title="Scroll to top"
           onClick={scrollToTop}
-          className="fixed bottom-20 right-5 sm:bottom-24 sm:right-8 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-slate-950 hover:bg-orange-500"
+          className="fixed bottom-20 right-5 sm:bottom-24 sm:right-8 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-off_white transition-all transform duration-500 hover:scale-105 hover:bg-orange-500"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
