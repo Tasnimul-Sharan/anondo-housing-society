@@ -22,19 +22,6 @@ export default function GalleryPageSection() {
     //   ],
     // },
     {
-      title: "প্লট রেজিস্ট্রেশন/হস্তান্তর উৎসব ২০২৫",
-      data: [
-        { img: "/clients/client-1.jpg", date: "02 February 2025" },
-        { img: "/clients/client-2.jpg", date: "05 February 2025" },
-        { img: "/clients/client-3.jpg", date: "10 February 2025" },
-        { img: "/clients/client-4.jpg", date: "15 February 2025" },
-        { img: "/clients/client-5.jpg", date: "18 February 2025" },
-        { img: "/clients/client-6.jpg", date: "20 February 2025" },
-        { img: "/clients/client-7.jpg", date: "22 February 2025" },
-        { img: "/clients/client-8.jpg", date: "25 February 2025" },
-      ],
-    },
-    {
       title: "প্লট রেজিস্ট্রেশন/হস্তান্তর উৎসব ২০২৬",
       data: [
         { img: "/clients/2026/DSC_3036.jpg", date: "December 2026" },
@@ -81,6 +68,19 @@ export default function GalleryPageSection() {
         { img: "/clients/client-30.jpg", date: "01 May 2026" },
         { img: "/clients/client-31.jpg", date: "01 May 2026" },
         { img: "/clients/client-32.jpg", date: "01 May 2026" },
+      ],
+    },
+    {
+      title: "প্লট রেজিস্ট্রেশন/হস্তান্তর উৎসব ২০২৫",
+      data: [
+        { img: "/clients/client-1.jpg", date: "02 February 2025" },
+        { img: "/clients/client-2.jpg", date: "05 February 2025" },
+        { img: "/clients/client-3.jpg", date: "10 February 2025" },
+        { img: "/clients/client-4.jpg", date: "15 February 2025" },
+        { img: "/clients/client-5.jpg", date: "18 February 2025" },
+        { img: "/clients/client-6.jpg", date: "20 February 2025" },
+        { img: "/clients/client-7.jpg", date: "22 February 2025" },
+        { img: "/clients/client-8.jpg", date: "25 February 2025" },
       ],
     },
     {
@@ -132,8 +132,8 @@ export default function GalleryPageSection() {
 
   return (
     <div className="max-w-7xl mx-auto px-6 md:px-0 py-16 space-y-16">
-      {sections.map((section, sIdx) => (
-        <div key={sIdx}>
+      {sections.map((section) => (
+        <div key={section.title}>
           {/* Section Title */}
           <h2 className="text-2xl md:text-3xl font-bold mb-2 text-gray-800">
             {section.title}
@@ -146,7 +146,7 @@ export default function GalleryPageSection() {
               const currentGlobalIndex = globalIndex++;
               return (
                 <div
-                  key={idx}
+                  key={item.img}
                   onClick={() => handleOpen(currentGlobalIndex)}
                   className="relative overflow-hidden rounded-xl group cursor-pointer"
                 >
