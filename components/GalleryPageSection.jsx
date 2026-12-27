@@ -24,6 +24,8 @@ export default function GalleryPageSection() {
     {
       title: "প্লট রেজিস্ট্রেশন/হস্তান্তর উৎসব ২০২৬",
       data: [
+        { img: "/clients/2026/dec-2026-01.jpg", date: "December 2026" },
+        { img: "/clients/2026/dec-2026-02.jpg", date: "December 2026" },
         { img: "/clients/2026/DSC_3036.jpg", date: "December 2026" },
         { img: "/clients/2026/DSC_3068.jpg", date: "December 2026" },
         { img: "/clients/2026/DSC_3089.jpg", date: "December 2026" },
