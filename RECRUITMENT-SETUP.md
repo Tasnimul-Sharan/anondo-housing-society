@@ -19,7 +19,7 @@ CLOUDINARY_API_KEY=YOUR_API_KEY
 CLOUDINARY_API_SECRET=YOUR_API_SECRET
 ```
 
-- **Postgres**: Runtime API routes and SSR use pooled `DATABASE_URL` (`pg.Pool` attached with `@vercel/functions`); schema migrations (`npm run db:migrate`) use direct `DATABASE_URL_UNPOOLED`.
+- **Postgres**: Production API routes and SSR use pooled `DATABASE_URL` (`pg.Pool` attached with `@vercel/functions`). During `npm run dev`, Neon hosts use the same URL over HTTPS so local networks do not need outbound port 5432. Non-Neon hosts still use `pg.Pool`. Schema migrations (`npm run db:migrate`) use direct `DATABASE_URL_UNPOOLED`.
 - **Managed Better Auth**: Mounted at `/api/auth/[...path]` via `@neon/auth/next/server`, with admin API calls verified against `NEON_AUTH_JWKS_URL` and authorized against `public.recruitment_admins`.
 - **Neon Realtime**: Server-sealed live queries (`/api/recruitment/live` and `/api/admin/live`) keep public job listings and admin application counts updated in real time over WebSocket.
 - **Cloudinary**: CVs (`PDF`, `DOC`, `DOCX`, up to `3 MB`) are stored privately as `raw` + `authenticated` assets in `recruitment/cvs/` and accessed via 5-minute signed download links.

@@ -6,6 +6,7 @@ import {
   FaUsers,
   FaArrowUp,
   FaArrowDown,
+  FaFileArchive,
 } from "react-icons/fa";
 import { Status } from "./DashboardOverview";
 import a from "@/styles/Admin.module.css";
@@ -19,6 +20,7 @@ export default function RecordsTable({
   onRestore,
   onReview,
   onApplications,
+  onDownloadCvs,
   busy,
   onMove,
   moving = false,
@@ -158,6 +160,16 @@ export default function RecordsTable({
                         onClick={() => onApplications(item)}
                       >
                         <FaUsers />
+                      </button>
+                      <button
+                        type="button"
+                        className={s.iconButton}
+                        title={item.application_count ? "Download All CVs (.zip)" : "No CVs to download"}
+                        aria-label={`Download All CVs (.zip) for ${item.title}`}
+                        disabled={busy || !item.application_count}
+                        onClick={() => onDownloadCvs(item)}
+                      >
+                        <FaFileArchive />
                       </button>
                       <button
                         className={s.iconButton}

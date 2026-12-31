@@ -11,7 +11,7 @@
     "start": "next start",
     "lint": "next lint",
     "db:migrate": "node scripts/migrate.mjs",
-    "test:recruitment": "node --test tests/recruitment/admin-job-order.test.mjs tests/recruitment/api.test.mjs tests/recruitment/auth-cookies.test.mjs tests/recruitment/database.test.mjs tests/recruitment/job-details.test.mjs tests/recruitment/password.test.mjs tests/recruitment/production-upload.test.mjs tests/recruitment/validation.test.mjs"
+    "test:recruitment": "node --test tests/recruitment/admin-job-order.test.mjs tests/recruitment/api.test.mjs tests/recruitment/auth-cookies.test.mjs tests/recruitment/cv-archive.test.mjs tests/recruitment/database.test.mjs tests/recruitment/job-details.test.mjs tests/recruitment/password.test.mjs tests/recruitment/production-upload.test.mjs tests/recruitment/validation.test.mjs"
   },
   "dependencies": {
     "@neon/auth": "^0.8.2",
@@ -19,10 +19,12 @@
     "@neon/env": "^2.1.11",
     "@neon/realtime": "^0.2.2",
     "@neon/realtime-react": "^0.2.0",
+    "@neondatabase/serverless": "^1.2.2",
     "@supabase/supabase-js": "^2.116.0",
     "@vercel/analytics": "^1.6.1",
     "@vercel/functions": "^3.12.0",
     "cloudinary": "^2.11.0",
+    "fflate": "^0.8.2",
     "file-saver": "^2.0.5",
     "file-type": "^22.1.0",
     "formidable": "^3.5.4",

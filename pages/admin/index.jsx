@@ -9,6 +9,7 @@ import {
   FaArrowRight,
   FaTrashAlt,
   FaBriefcase,
+  FaFileArchive,
   FaTimes,
 } from "react-icons/fa";
 import { authClient, apiRequest } from "@/lib/recruitment/client";
@@ -18,6 +19,7 @@ import { APPLICATION_STATUSES } from "@/lib/recruitment/validation.mjs";
 import AdminShell from "@/components/admin/AdminShell";
 import DashboardOverview from "@/components/admin/DashboardOverview";
 import RecordsTable from "@/components/admin/RecordsTable";
+import CvArchiveDialog from "@/components/admin/CvArchiveDialog";
 import PasswordChangeDialog from "@/components/admin/PasswordChangeDialog";
 import JobEditor from "@/components/recruitment/JobEditor";
 import ApplicationReview from "@/components/recruitment/ApplicationReview";
@@ -52,6 +54,7 @@ export default function AdminPage() {
   const [revision, setRevision] = useState(0);
   const [editing, setEditing] = useState(null);
   const [reviewing, setReviewing] = useState(null);
+  const [cvExport, setCvExport] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [deleteError, setDeleteError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -555,6 +558,18 @@ export default function AdminPage() {
               <span className={s.muted}>
                 {loading ? "Loading..." : total + " records"}
               </span>
+              {view === "applications" && (jobFilter || status || search.trim()) && (
+                <button
+                  type="button"
+                  className={s.secondary}
+                  disabled={loading || !total || Boolean(error) || busy}
+                  title="Download CVs matching all current filters"
+                  onClick={() => setCvExport({ job: jobFilter, status, search: search.trim() })}
+                >
+                  <FaFileArchive />
+                  Download CVs (.zip)
+                </button>
+              )}
               <button
                 className={s.iconButton}
                 aria-label="Refresh"
@@ -614,6 +629,7 @@ export default function AdminPage() {
                 onRestore={restoreJob}
                 onReview={setReviewing}
                 onApplications={showApplications}
+                onDownloadCvs={(job) => setCvExport({ job: { id: job.id, title: job.title } })}
                 busy={busy}
                 onMove={view === "jobs" && !orderSetupRequired ? moveJob : null}
                 moving={moving}
@@ -667,6 +683,9 @@ export default function AdminPage() {
                 refreshed();
               }}
             />
+          )}
+          {cvExport && (
+            <CvArchiveDialog filters={cvExport} onClose={() => setCvExport(null)} />
           )}
           {reviewing && (
             <ApplicationReview

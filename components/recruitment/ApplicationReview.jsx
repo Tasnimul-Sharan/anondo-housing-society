@@ -2,24 +2,9 @@ import { Fragment, useEffect, useState } from "react";
 import { FaDownload, FaLink, FaSave } from "react-icons/fa";
 import Dialog from "./Dialog";
 import { apiRequest } from "@/lib/recruitment/client";
+import { fetchCv, saveBlob } from "@/lib/recruitment/cv-download.mjs";
 import { APPLICATION_STATUSES } from "@/lib/recruitment/validation.mjs";
 import s from "@/styles/Recruitment.module.css";
-
-function extractDownloadFilename(disposition, fallback) {
-  if (typeof disposition === "string") {
-    const utf8Match = disposition.match(/filename\*\s*=\s*UTF-8''([^;\r\n]+)/i);
-    if (utf8Match?.[1]) {
-      try {
-        return decodeURIComponent(utf8Match[1]);
-      } catch {
-        // Fall through to quoted ASCII filename
-      }
-    }
-    const asciiMatch = disposition.match(/filename\s*=\s*"([^"\r\n]+)"/i);
-    if (asciiMatch?.[1]) return asciiMatch[1];
-  }
-  return fallback || "cv.pdf";
-}
 
 export default function ApplicationReview({ id, onClose, onSaved }) {
   const [application, setApplication] = useState(null);
@@ -39,27 +24,8 @@ export default function ApplicationReview({ id, onClose, onSaved }) {
   async function downloadCv() {
     setDownloading(true); setBusy(true); setError(""); setMessage(""); setFallbackLink(null);
     try {
-      const response = await fetch(`/api/admin/applications/${id}/cv?download=1`, {
-        credentials: "same-origin",
-      });
-      if (!response.ok) {
-        const data = await response.json().catch(() => ({}));
-        throw new Error(data.error || "Could not download CV. Please try again.");
-      }
-      const blob = await response.blob();
-      const fileName = extractDownloadFilename(
-        response.headers.get("content-disposition"),
-        application?.cv_name
-      );
-      const objectUrl = URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = objectUrl;
-      anchor.download = fileName;
-      anchor.style.display = "none";
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+      const { blob, fileName } = await fetchCv(id, { fallback: application?.cv_name });
+      saveBlob(blob, fileName);
     } catch (err) { setError(err.message); }
     finally { setDownloading(false); setBusy(false); }
   }

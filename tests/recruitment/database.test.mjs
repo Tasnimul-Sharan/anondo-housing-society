@@ -2,6 +2,41 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
+import { neonConfig } from "@neondatabase/serverless";
+import { database } from "../../lib/recruitment/db.mjs";
+
+test("development Neon queries use HTTPS and preserve pg date and row formats", async (t) => {
+  const { NODE_ENV, DATABASE_URL } = process.env;
+  const previousFetch = neonConfig.fetchFunction;
+  t.after(() => {
+    neonConfig.fetchFunction = previousFetch;
+    for (const [name, value] of Object.entries({ NODE_ENV, DATABASE_URL })) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  });
+  process.env.NODE_ENV = "development";
+  process.env.DATABASE_URL = "postgresql://test:test@ep-fake.us-east-1.aws.neon.tech/neondb";
+  neonConfig.fetchFunction = async (url, init) => {
+    assert.equal(new URL(url).protocol, "https:");
+    assert.equal(init.cache, "no-store");
+    assert.deepEqual(JSON.parse(init.body).params, ["2026-12-30"]);
+    return Response.json({
+      fields: [
+        { name: "deadline", dataTypeID: 1082 },
+        { name: "created_at", dataTypeID: 1184 },
+      ],
+      rows: [["2026-12-30", "2026-12-27 21:00:00+00"]],
+      rowCount: 1,
+    });
+  };
+  const result = await database().query("SELECT $1::date AS deadline, now() AS created_at", ["2026-12-30"]);
+  assert.equal(result.rowCount, 1);
+  assert.deepEqual(result.rows[0], {
+    deadline: "2026-12-30",
+    created_at: "2026-12-27T21:00:00.000Z",
+  });
+});
 
 test("Neon Lakebase Postgres schema enforces duplicate prevention, deadlines, rate limits, and permanent deletion", async () => {
   const db = new PGlite();

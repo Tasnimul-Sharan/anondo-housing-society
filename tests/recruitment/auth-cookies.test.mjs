@@ -138,4 +138,19 @@ test("admin session route authenticates same-origin Neon Auth cookies and reject
     )}; ${NEON_AUTH_SESSION_DATA_COOKIE}=${encodeURIComponent(viewerData)}`
   );
   assert.equal(forbiddenRes.code, 403);
+
+  // The Auth proxy can return only the session token when its cache cookie fails to mint.
+  process.env.NEON_AUTH_BASE_URL = "https://auth.example.test/auth";
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    assert.equal(url, "https://auth.example.test/auth/get-session");
+    assert.equal(options.headers.Cookie, `${NEON_AUTH_SESSION_COOKIE}=${signedCookieToken}`);
+    return Response.json({
+      session: { token: rawSessionToken, expiresAt: new Date(Date.now() + 300_000).toISOString() },
+      user: { id: okRes.body.user.id, email: okRes.body.user.email },
+    });
+  });
+  const refreshed = await callSession(`${NEON_AUTH_SESSION_COOKIE}=${signedCookieToken}`);
+  assert.equal(refreshed.code, 200);
+  assert.deepEqual(refreshed.body, okRes.body);
+  assert.ok(refreshed.headers["Set-Cookie"].startsWith(NEON_AUTH_SESSION_DATA_COOKIE + "="));
 });

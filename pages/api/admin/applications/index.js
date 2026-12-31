@@ -44,6 +44,26 @@ export default apiHandler(["GET"], async (req, res) => {
 
   const whereClause = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
 
+  // Capture the filtered IDs in one snapshot, independent of the visible page.
+  if (req.query.cv_manifest === "1") {
+    if (!conditions.length) {
+      throw new RequestError("Select a position, status or search before downloading CVs.");
+    }
+    const { rows } = await db.query(
+      `SELECT a.id, a.full_name, a.cv_bytes
+       FROM public.recruitment_applications a
+       INNER JOIN public.recruitment_jobs j ON j.id = a.job_id
+       ${whereClause}
+       ORDER BY a.created_at DESC, a.id DESC
+       LIMIT 5001`,
+      values
+    );
+    if (rows.length > 5000) {
+      throw new RequestError("More than 5,000 CVs matched. Narrow the filters and try again.");
+    }
+    return res.status(200).json({ applications: rows });
+  }
+
   // Also compute per-job applicant counts (respecting status filter when selected)
   const breakdownValues = [];
   let statusJoinFilter = "";

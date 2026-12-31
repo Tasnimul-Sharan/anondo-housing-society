@@ -360,6 +360,35 @@ test("full recruitment flow on Postgres + Cloudinary + per-position applicant co
   assert.equal(overview.body.stats.jobs, 2);
   assert.equal(overview.body.stats.applications, 3);
 
+  // ZIP exports use the same filters, but never paginate the manifest or expose CV URLs.
+  const manifest = { cv_manifest: "1", job_id: job2Id };
+  assert.equal((await call(applicationsListHandler, { query: manifest })).code, 401);
+  assert.equal((await call(applicationsListHandler, {
+    headers: { authorization: "Bearer viewer" }, query: manifest,
+  })).code, 403);
+  const exportList = (filters) => call(applicationsListHandler, {
+    headers: adminHeaders, query: { cv_manifest: "1", ...filters },
+  });
+  assert.equal((await exportList({})).code, 400);
+  assert.equal((await exportList({ status: "unknown" })).code, 400);
+  const shortlisted = await exportList({ status: "shortlisted" });
+  assert.deepEqual(shortlisted.body.applications.map(a => a.id), [submitted.body.id]);
+  assert.deepEqual(Object.keys(shortlisted.body.applications[0]).sort(), ["cv_bytes", "full_name", "id"]);
+  await pglite.query(
+    `INSERT INTO public.recruitment_applications
+      (job_id,full_name,email,phone,address,education,experience,availability,consent_at,
+       cv_url,cv_public_id,cv_name,cv_bytes)
+     SELECT $1,'Batch ' || n,'batch' || n || '@example.test','123','Dhaka','SSC',
+       '2 years','Now',now(),'https://example.test/cv','batch-' || n,'CV.pdf',100
+     FROM generate_series(1, 25) n`,
+    [job2Id]
+  );
+  const batch = await exportList({ ...manifest, page: "2", status: "new", search: "batch" });
+  assert.equal(batch.body.applications.length, 25);
+  assert.equal(new Set(batch.body.applications.map(a => a.id)).size, 25);
+  assert.equal((await exportList(manifest)).body.applications.length, 27);
+  assert.deepEqual((await exportList({ ...manifest, status: "shortlisted" })).body.applications, []);
+
   // Archive & permanent delete with durable CV cleanup retry
   await call(editJobHandler, {
     method: "DELETE",
